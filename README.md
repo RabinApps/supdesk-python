@@ -224,6 +224,12 @@ boolean (never raises on a malformed header), `construct_event` throws on mismat
 `compute_webhook_signature` builds fixtures, and `Webhooks(secret)` binds all of them to
 one secret. `payload` accepts `str` or `bytes`.
 
+## Examples
+
+Framework-specific, runnable integrations (FastAPI, Django, Flask, plus a
+no-framework script) live in [`examples/`](examples/) with their own
+`requirements.txt`. They are not part of the published package.
+
 ## Contributing
 
 ```bash

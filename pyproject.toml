@@ -66,6 +66,8 @@ packages = ["src/supdesk"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/supdesk", "tests", "README.md", "LICENSE", "pyproject.toml"]
+# Examples are for the repository, not the published package.
+exclude = ["/examples"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
