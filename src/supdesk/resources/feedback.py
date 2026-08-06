@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
 from ..types.common import Locale, PostStatus
@@ -19,16 +17,16 @@ class FeedbackResource(APIResource):
     def list(
         self,
         *,
-        status: Optional[PostStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: PostStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[Feedback]:
         """``GET /feedback`` — iterating the result walks every page."""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return self._list_page(Feedback, "/feedback", params, request_options)
 
-    def get(self, feedback_id: str, *, request_options: Optional[RequestOptions] = None) -> Feedback:
+    def get(self, feedback_id: str, *, request_options: RequestOptions | None = None) -> Feedback:
         """``GET /feedback/{id}``"""
         return self._get_model(
             Feedback,
@@ -42,10 +40,10 @@ class FeedbackResource(APIResource):
         *,
         title: str,
         email: str,
-        body: Optional[str] = None,
-        name: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        name: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Feedback:
         """``POST /feedback``
 
@@ -55,9 +53,7 @@ class FeedbackResource(APIResource):
         payload = self._body(
             {"title": title, "email": email, "body": body, "name": name, "locale": locale}
         )
-        return self._get_model(
-            Feedback, "POST", "/feedback", body=payload, options=request_options
-        )
+        return self._get_model(Feedback, "POST", "/feedback", body=payload, options=request_options)
 
 
 class AsyncFeedbackResource(AsyncAPIResource):
@@ -66,17 +62,17 @@ class AsyncFeedbackResource(AsyncAPIResource):
     async def list(
         self,
         *,
-        status: Optional[PostStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: PostStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[Feedback]:
         """``GET /feedback`` — ``async for`` over the result walks every page."""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return await self._list_page(Feedback, "/feedback", params, request_options)
 
     async def get(
-        self, feedback_id: str, *, request_options: Optional[RequestOptions] = None
+        self, feedback_id: str, *, request_options: RequestOptions | None = None
     ) -> Feedback:
         """``GET /feedback/{id}``"""
         return await self._get_model(
@@ -91,10 +87,10 @@ class AsyncFeedbackResource(AsyncAPIResource):
         *,
         title: str,
         email: str,
-        body: Optional[str] = None,
-        name: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        name: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Feedback:
         """``POST /feedback`` — metered, and requires a paid plan."""
         payload = self._body(

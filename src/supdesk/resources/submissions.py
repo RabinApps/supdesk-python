@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
 from ..types.common import Locale, PostStatus
@@ -19,19 +17,19 @@ class Submissions(APIResource):
     def list(
         self,
         *,
-        status: Optional[PostStatus] = None,
-        type: Optional[SubmissionType] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: PostStatus | None = None,
+        type: SubmissionType | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[Submission]:
         """``GET /submissions`` — iterating the result walks every page."""
-        params = self._query(
-            {"status": status, "type": type, "limit": limit, "offset": offset}
-        )
+        params = self._query({"status": status, "type": type, "limit": limit, "offset": offset})
         return self._list_page(Submission, "/submissions", params, request_options)
 
-    def get(self, submission_id: str, *, request_options: Optional[RequestOptions] = None) -> Submission:
+    def get(
+        self, submission_id: str, *, request_options: RequestOptions | None = None
+    ) -> Submission:
         """``GET /submissions/{id}``"""
         return self._get_model(
             Submission,
@@ -46,10 +44,10 @@ class Submissions(APIResource):
         type: SubmissionType,
         title: str,
         email: str,
-        body: Optional[str] = None,
-        name: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        name: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Submission:
         """``POST /submissions``
 
@@ -76,20 +74,18 @@ class AsyncSubmissions(AsyncAPIResource):
     async def list(
         self,
         *,
-        status: Optional[PostStatus] = None,
-        type: Optional[SubmissionType] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: PostStatus | None = None,
+        type: SubmissionType | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[Submission]:
         """``GET /submissions`` — ``async for`` over the result walks every page."""
-        params = self._query(
-            {"status": status, "type": type, "limit": limit, "offset": offset}
-        )
+        params = self._query({"status": status, "type": type, "limit": limit, "offset": offset})
         return await self._list_page(Submission, "/submissions", params, request_options)
 
     async def get(
-        self, submission_id: str, *, request_options: Optional[RequestOptions] = None
+        self, submission_id: str, *, request_options: RequestOptions | None = None
     ) -> Submission:
         """``GET /submissions/{id}``"""
         return await self._get_model(
@@ -105,10 +101,10 @@ class AsyncSubmissions(AsyncAPIResource):
         type: SubmissionType,
         title: str,
         email: str,
-        body: Optional[str] = None,
-        name: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        name: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Submission:
         """``POST /submissions`` — metered, and requires a paid plan."""
         payload = self._body(

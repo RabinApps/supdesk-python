@@ -7,7 +7,8 @@ single case.
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 
 __all__ = [
     "SUPDESK_ERROR_CODES",
@@ -86,7 +87,7 @@ class SupDeskSignatureVerificationError(SupDeskError):
         super().__init__(message)
 
 
-def header_value(headers: Optional[Mapping[str, str]], name: str) -> Optional[str]:
+def header_value(headers: Mapping[str, str] | None, name: str) -> str | None:
     """Case-insensitive header lookup that works with plain dicts too.
 
     ``httpx.Headers`` is already case-insensitive, but errors can be constructed
@@ -119,10 +120,13 @@ class SupDeskAPIError(SupDeskError):
         status: int,
         code: str,
         message: str,
-        headers: Optional[Mapping[str, str]] = None,
+        headers: Mapping[str, str] | None = None,
         body: Any = None,
     ) -> None:
         super().__init__(message)
+        #: Human-readable message. Mirrors the JavaScript client's ``message``;
+        #: ``str(error)`` is equivalent.
+        self.message = message
         #: HTTP status code.
         self.status = status
         #: Machine-readable code from the response envelope.
@@ -199,7 +203,7 @@ def create_api_error(
     status: int,
     code: str,
     message: str,
-    headers: Optional[Mapping[str, str]] = None,
+    headers: Mapping[str, str] | None = None,
     body: Any = None,
 ) -> SupDeskAPIError:
     """Pick the most specific error class for a response.

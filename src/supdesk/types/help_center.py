@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, Optional
+from typing import Literal
 
 from .common import Model, NotRequired, PaginationParams, TypedDict
 
@@ -34,13 +34,13 @@ class Article(Model):
     excerpt: str = ""
     #: One of :data:`ArticleStatus`.
     status: str = ""
-    category_id: Optional[str] = None
+    category_id: str | None = None
     #: ISO 8601 timestamp, or ``None`` while unpublished.
-    published_at: Optional[str] = None
+    published_at: str | None = None
     helpful_count: int = 0
     not_helpful_count: int = 0
-    created_at: Optional[str] = None
-    updated_at: Optional[str] = None
+    created_at: str | None = None
+    updated_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -50,8 +50,8 @@ class ArticleSearchResult(Model):
     id: str = ""
     title: str = ""
     slug: str = ""
-    category_slug: Optional[str] = None
-    category_name: Optional[str] = None
+    category_slug: str | None = None
+    category_name: str | None = None
     #: Matching excerpt with the query term in context.
     snippet: str = ""
     #: Relevance score.
@@ -65,7 +65,7 @@ class ArticleCategory(Model):
     slug: str = ""
     description: str = ""
     sort_order: int = 0
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class ArticleListParams(PaginationParams, total=False):

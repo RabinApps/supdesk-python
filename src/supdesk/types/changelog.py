@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Literal, Optional
+from typing import Literal
 
 from .common import Locale, Model, NotRequired, PaginationParams, TypedDict
 
@@ -25,9 +25,9 @@ class ChangelogEntry(Model):
     title: str = ""
     body: str = ""
     #: Free-form labels such as ``New``, ``Improved``, ``Fixed``.
-    labels: List[str] = field(default_factory=list)
+    labels: list[str] = field(default_factory=list)
     #: ISO 8601 timestamp, or ``None`` while the entry is a draft.
-    published_at: Optional[str] = None
+    published_at: str | None = None
     locale: str = ""
     #: Semver string.
     version: str = ""
@@ -45,7 +45,7 @@ class ChangelogCreateParams(TypedDict):
     title: str
     #: Markdown.
     body: NotRequired[str]
-    labels: NotRequired[List[str]]
+    labels: NotRequired[list[str]]
     #: Semver. Defaults to ``1.0.0``.
     version: NotRequired[str]
     #: Defaults to ``draft``.
@@ -57,7 +57,7 @@ class ChangelogCreateParams(TypedDict):
 class ChangelogUpdateParams(TypedDict, total=False):
     title: str
     body: str
-    labels: List[str]
+    labels: list[str]
     version: str
     status: ChangelogStatus
     locale: Locale

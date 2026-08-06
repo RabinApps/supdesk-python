@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, List, Literal, Optional
+from typing import Any, Literal
 
 from .common import Locale, Model, NotRequired, PaginationParams, TypedDict
 
@@ -29,12 +29,12 @@ class Message(Model):
     #: One of :data:`MessageSender`.
     sender: str = ""
     #: Set when a workspace member sent the message, ``None`` otherwise.
-    member_id: Optional[str] = None
+    member_id: str | None = None
     body: str = ""
     #: Channel the message arrived through.
     via: str = ""
     #: ISO 8601 timestamp.
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -45,14 +45,14 @@ class Thread(Model):
     #: One of :data:`ThreadStatus`.
     status: str = ""
     #: ISO 8601 timestamp.
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 @dataclass(frozen=True)
 class ThreadWithMessages(Thread):
     """A thread fetched by id, which includes its messages."""
 
-    messages: List[Message] = field(default_factory=list)
+    messages: list[Message] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, payload: Any) -> ThreadWithMessages:

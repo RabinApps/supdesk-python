@@ -71,6 +71,7 @@ include = ["src/supdesk", "tests", "README.md", "LICENSE", "pyproject.toml"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 filterwarnings = ["error"]
+pythonpath = ["."]
 
 [tool.coverage.run]
 source = ["supdesk"]
@@ -108,7 +109,9 @@ ignore = [
 "tests/*" = ["S101"]
 
 [tool.mypy]
-python_version = "3.9"
+# mypy 2.x no longer accepts a 3.9 target; the runtime floor is 3.9 but the
+# package is type-checked against the 3.10 target.
+python_version = "3.10"
 strict = true
 files = ["src/supdesk"]
 warn_unreachable = true

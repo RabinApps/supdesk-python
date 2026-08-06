@@ -12,7 +12,8 @@ from __future__ import annotations
 import asyncio
 import json
 import time
-from typing import Any, Callable, Dict, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any, Callable
 
 import httpx
 
@@ -63,16 +64,16 @@ def build_headers(
     *,
     api_key: str,
     default_headers: Mapping[str, str],
-    per_call_headers: Optional[Mapping[str, str]] = None,
+    per_call_headers: Mapping[str, str] | None = None,
     has_body: bool = False,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Assemble request headers.
 
     ``authorization`` is applied last and so cannot be shadowed by
     ``default_headers`` or a per-call header — an accidental override there
     would silently send requests as the wrong project, or as nobody.
     """
-    headers: Dict[str, str] = {
+    headers: dict[str, str] = {
         "accept": "application/json",
         "user-agent": USER_AGENT,
     }
@@ -147,7 +148,7 @@ def _safe_json(text: str) -> Any:
         return None
 
 
-def _error_envelope(body: Any) -> Optional[tuple]:
+def _error_envelope(body: Any) -> tuple[str, str] | None:
     if not isinstance(body, dict):
         return None
 
@@ -164,7 +165,7 @@ def _error_envelope(body: Any) -> Optional[tuple]:
     )
 
 
-def _httpx_timeout(timeout: Optional[float]) -> httpx.Timeout:
+def _httpx_timeout(timeout: float | None) -> httpx.Timeout:
     """Map this library's timeout convention onto httpx's.
 
     ``0`` and ``None`` both disable the timeout, matching the JavaScript client
@@ -175,7 +176,7 @@ def _httpx_timeout(timeout: Optional[float]) -> httpx.Timeout:
     return httpx.Timeout(timeout)
 
 
-def _translate(error: Exception, url: str, timeout: Optional[float]) -> Exception:
+def _translate(error: Exception, url: str, timeout: float | None) -> Exception:
     """Map an httpx transport failure onto this library's exceptions.
 
     ``TimeoutException`` is checked first because httpx makes it a subclass of
@@ -196,28 +197,28 @@ class _BaseHttpClient:
         *,
         api_key: str,
         base_url: str = DEFAULT_BASE_URL,
-        timeout: Optional[float] = DEFAULT_TIMEOUT,
+        timeout: float | None = DEFAULT_TIMEOUT,
         max_retries: int = DEFAULT_MAX_RETRIES,
         retry_unsafe_methods: bool = False,
-        default_headers: Optional[Mapping[str, str]] = None,
-        rand: Optional[Callable[[], float]] = None,
+        default_headers: Mapping[str, str] | None = None,
+        rand: Callable[[], float] | None = None,
     ) -> None:
         self.api_key = api_key
         self.base_url = base_url
         self.timeout = timeout
         self.max_retries = max_retries
         self.retry_unsafe_methods = retry_unsafe_methods
-        self.default_headers: Dict[str, str] = dict(default_headers or {})
+        self.default_headers: dict[str, str] = dict(default_headers or {})
         self.rand = rand
 
     def _prepare(
         self,
         method: str,
         path: str,
-        query: Optional[QueryParams],
+        query: QueryParams | None,
         body: Any,
-        headers: Optional[Mapping[str, str]],
-    ) -> tuple:
+        headers: Mapping[str, str] | None,
+    ) -> tuple[str, bytes | None, dict[str, str]]:
         url = join_url(self.base_url, path) + build_query(query)
         content = None if body is None else serialize_body(body)
         request_headers = build_headers(
@@ -228,7 +229,7 @@ class _BaseHttpClient:
         )
         return url, content, request_headers
 
-    def _retry_after(self, error: BaseException) -> Optional[float]:
+    def _retry_after(self, error: BaseException) -> float | None:
         if isinstance(error, SupDeskAPIError) and error.headers is not None:
             return parse_retry_after(header_value(error.headers, "retry-after"))
         return None
@@ -240,8 +241,8 @@ class HttpClient(_BaseHttpClient):
     def __init__(
         self,
         *,
-        http_client: Optional[httpx.Client] = None,
-        sleep: Optional[Callable[[float], None]] = None,
+        http_client: httpx.Client | None = None,
+        sleep: Callable[[float], None] | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
@@ -254,9 +255,9 @@ class HttpClient(_BaseHttpClient):
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
+        query: QueryParams | None = None,
         body: Any = None,
-        headers: Optional[Mapping[str, str]] = None,
+        headers: Mapping[str, str] | None = None,
         timeout: Any = UNSET,
     ) -> Any:
         url, content, request_headers = self._prepare(method, path, query, body, headers)
@@ -266,7 +267,7 @@ class HttpClient(_BaseHttpClient):
         while True:
             try:
                 return self._attempt(method, url, content, request_headers, effective_timeout)
-            except Exception as error:  # noqa: BLE001 — re-raised below unless retryable
+            except Exception as error:
                 if not should_retry(
                     error=error,
                     method=method,
@@ -289,9 +290,9 @@ class HttpClient(_BaseHttpClient):
         self,
         method: str,
         url: str,
-        content: Optional[bytes],
+        content: bytes | None,
         headers: Mapping[str, str],
-        timeout: Optional[float],
+        timeout: float | None,
     ) -> Any:
         try:
             response = self._client.request(
@@ -324,8 +325,8 @@ class AsyncHttpClient(_BaseHttpClient):
     def __init__(
         self,
         *,
-        http_client: Optional[httpx.AsyncClient] = None,
-        sleep: Optional[Callable[[float], Any]] = None,
+        http_client: httpx.AsyncClient | None = None,
+        sleep: Callable[[float], Any] | None = None,
         **kwargs: Any,
     ) -> None:
         super().__init__(**kwargs)
@@ -338,9 +339,9 @@ class AsyncHttpClient(_BaseHttpClient):
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
+        query: QueryParams | None = None,
         body: Any = None,
-        headers: Optional[Mapping[str, str]] = None,
+        headers: Mapping[str, str] | None = None,
         timeout: Any = UNSET,
     ) -> Any:
         url, content, request_headers = self._prepare(method, path, query, body, headers)
@@ -349,10 +350,8 @@ class AsyncHttpClient(_BaseHttpClient):
 
         while True:
             try:
-                return await self._attempt(
-                    method, url, content, request_headers, effective_timeout
-                )
-            except Exception as error:  # noqa: BLE001 — re-raised below unless retryable
+                return await self._attempt(method, url, content, request_headers, effective_timeout)
+            except Exception as error:
                 if not should_retry(
                     error=error,
                     method=method,
@@ -375,9 +374,9 @@ class AsyncHttpClient(_BaseHttpClient):
         self,
         method: str,
         url: str,
-        content: Optional[bytes],
+        content: bytes | None,
         headers: Mapping[str, str],
-        timeout: Optional[float],
+        timeout: float | None,
     ) -> Any:
         try:
             response = await self._client.request(

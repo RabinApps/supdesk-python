@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .._http import AsyncHttpClient, HttpClient
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
@@ -36,18 +34,16 @@ class BetaPrograms(APIResource):
     def list(
         self,
         *,
-        status: Optional[str] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[BetaProgram]:
         """``GET /beta/programs`` — iterating the result walks every page."""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return self._list_page(BetaProgram, _PROGRAMS, params, request_options)
 
-    def get(
-        self, program_id: str, *, request_options: Optional[RequestOptions] = None
-    ) -> BetaProgram:
+    def get(self, program_id: str, *, request_options: RequestOptions | None = None) -> BetaProgram:
         """``GET /beta/programs/{id}``"""
         return self._get_model(
             BetaProgram, "GET", _program_path(program_id), options=request_options
@@ -57,14 +53,14 @@ class BetaPrograms(APIResource):
         self,
         *,
         name: str,
-        version: Optional[str] = None,
-        summary: Optional[str] = None,
-        access_url: Optional[str] = None,
-        access_instructions: Optional[str] = None,
-        status: Optional[str] = None,
-        allow_public_signup: Optional[bool] = None,
-        feedback_deadline: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        version: str | None = None,
+        summary: str | None = None,
+        access_url: str | None = None,
+        access_instructions: str | None = None,
+        status: str | None = None,
+        allow_public_signup: bool | None = None,
+        feedback_deadline: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaProgram:
         """``POST /beta/programs`` — requires a paid plan."""
         payload = self._body(
@@ -87,15 +83,15 @@ class BetaPrograms(APIResource):
         self,
         program_id: str,
         *,
-        name: Optional[str] = None,
-        version: Optional[str] = None,
-        summary: Optional[str] = None,
-        access_url: Optional[str] = None,
-        access_instructions: Optional[str] = None,
-        status: Optional[str] = None,
-        allow_public_signup: Optional[bool] = None,
-        feedback_deadline: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        name: str | None = None,
+        version: str | None = None,
+        summary: str | None = None,
+        access_url: str | None = None,
+        access_instructions: str | None = None,
+        status: str | None = None,
+        allow_public_signup: bool | None = None,
+        feedback_deadline: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaProgram:
         """``PATCH /beta/programs/{id}`` — requires a paid plan."""
         payload = self._body(
@@ -118,7 +114,7 @@ class BetaPrograms(APIResource):
             options=request_options,
         )
 
-    def delete(self, program_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
+    def delete(self, program_id: str, *, request_options: RequestOptions | None = None) -> None:
         """``DELETE /beta/programs/{id}`` — requires a paid plan."""
         self._no_content("DELETE", _program_path(program_id), options=request_options)
 
@@ -134,17 +130,17 @@ class BetaTesters(APIResource):
         self,
         program_id: str,
         *,
-        status: Optional[str] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[BetaTester]:
         """``GET /beta/programs/{program_id}/testers``"""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return self._list_page(BetaTester, _testers_path(program_id), params, request_options)
 
     def get(
-        self, program_id: str, tester_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> BetaTester:
         """``GET /beta/programs/{program_id}/testers/{id}``"""
         return self._get_model(
@@ -159,7 +155,7 @@ class BetaTesters(APIResource):
         program_id: str,
         *,
         email: str,
-        request_options: Optional[RequestOptions] = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaTester:
         """``POST /beta/programs/{program_id}/testers`` — requires a paid plan."""
         return self._get_model(
@@ -171,7 +167,7 @@ class BetaTesters(APIResource):
         )
 
     def delete(
-        self, program_id: str, tester_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
         """``DELETE /beta/programs/{program_id}/testers/{id}`` — requires a paid plan."""
         self._no_content(
@@ -195,17 +191,17 @@ class AsyncBetaPrograms(AsyncAPIResource):
     async def list(
         self,
         *,
-        status: Optional[str] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[BetaProgram]:
         """``GET /beta/programs``"""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return await self._list_page(BetaProgram, _PROGRAMS, params, request_options)
 
     async def get(
-        self, program_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, *, request_options: RequestOptions | None = None
     ) -> BetaProgram:
         """``GET /beta/programs/{id}``"""
         return await self._get_model(
@@ -216,14 +212,14 @@ class AsyncBetaPrograms(AsyncAPIResource):
         self,
         *,
         name: str,
-        version: Optional[str] = None,
-        summary: Optional[str] = None,
-        access_url: Optional[str] = None,
-        access_instructions: Optional[str] = None,
-        status: Optional[str] = None,
-        allow_public_signup: Optional[bool] = None,
-        feedback_deadline: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        version: str | None = None,
+        summary: str | None = None,
+        access_url: str | None = None,
+        access_instructions: str | None = None,
+        status: str | None = None,
+        allow_public_signup: bool | None = None,
+        feedback_deadline: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaProgram:
         """``POST /beta/programs`` — requires a paid plan."""
         payload = self._body(
@@ -246,15 +242,15 @@ class AsyncBetaPrograms(AsyncAPIResource):
         self,
         program_id: str,
         *,
-        name: Optional[str] = None,
-        version: Optional[str] = None,
-        summary: Optional[str] = None,
-        access_url: Optional[str] = None,
-        access_instructions: Optional[str] = None,
-        status: Optional[str] = None,
-        allow_public_signup: Optional[bool] = None,
-        feedback_deadline: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        name: str | None = None,
+        version: str | None = None,
+        summary: str | None = None,
+        access_url: str | None = None,
+        access_instructions: str | None = None,
+        status: str | None = None,
+        allow_public_signup: bool | None = None,
+        feedback_deadline: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaProgram:
         """``PATCH /beta/programs/{id}`` — requires a paid plan."""
         payload = self._body(
@@ -278,7 +274,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
         )
 
     async def delete(
-        self, program_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
         """``DELETE /beta/programs/{id}`` — requires a paid plan."""
         await self._no_content("DELETE", _program_path(program_id), options=request_options)
@@ -291,19 +287,17 @@ class AsyncBetaTesters(AsyncAPIResource):
         self,
         program_id: str,
         *,
-        status: Optional[str] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: str | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[BetaTester]:
         """``GET /beta/programs/{program_id}/testers``"""
         params = self._query({"status": status, "limit": limit, "offset": offset})
-        return await self._list_page(
-            BetaTester, _testers_path(program_id), params, request_options
-        )
+        return await self._list_page(BetaTester, _testers_path(program_id), params, request_options)
 
     async def get(
-        self, program_id: str, tester_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> BetaTester:
         """``GET /beta/programs/{program_id}/testers/{id}``"""
         return await self._get_model(
@@ -318,7 +312,7 @@ class AsyncBetaTesters(AsyncAPIResource):
         program_id: str,
         *,
         email: str,
-        request_options: Optional[RequestOptions] = None,
+        request_options: RequestOptions | None = None,
     ) -> BetaTester:
         """``POST /beta/programs/{program_id}/testers`` — requires a paid plan."""
         return await self._get_model(
@@ -330,7 +324,7 @@ class AsyncBetaTesters(AsyncAPIResource):
         )
 
     async def delete(
-        self, program_id: str, tester_id: str, *, request_options: Optional[RequestOptions] = None
+        self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
         """``DELETE /beta/programs/{program_id}/testers/{id}`` — requires a paid plan."""
         await self._no_content(

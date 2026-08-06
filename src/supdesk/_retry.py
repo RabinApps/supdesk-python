@@ -6,7 +6,7 @@ import random as _random
 import time
 from datetime import timezone
 from email.utils import parsedate_to_datetime
-from typing import Callable, Optional
+from typing import Callable
 
 from .errors import (
     LimitReachedError,
@@ -79,7 +79,7 @@ def should_retry(
     return False
 
 
-def parse_retry_after(header: Optional[str], now: Optional[float] = None) -> Optional[float]:
+def parse_retry_after(header: str | None, now: float | None = None) -> float | None:
     """Parse a ``Retry-After`` header into seconds.
 
     The header may be either a delay in seconds or an HTTP-date. SupDesk does
@@ -118,8 +118,8 @@ def parse_retry_after(header: Optional[str], now: Optional[float] = None) -> Opt
 def backoff_delay(
     *,
     attempt: int,
-    retry_after: Optional[float] = None,
-    rand: Optional[Callable[[], float]] = None,
+    retry_after: float | None = None,
+    rand: Callable[[], float] | None = None,
 ) -> float:
     """Exponential backoff with jitter, in seconds, clamped to :data:`MAX_RETRY_DELAY`.
 
@@ -131,6 +131,6 @@ def backoff_delay(
         return min(retry_after, MAX_RETRY_DELAY)
 
     draw = _random.random if rand is None else rand
-    exponential = min(BASE_RETRY_DELAY * (2**attempt), MAX_RETRY_DELAY)
+    exponential = min(BASE_RETRY_DELAY * (2.0**attempt), MAX_RETRY_DELAY)
 
     return exponential * (0.5 + draw() / 2)

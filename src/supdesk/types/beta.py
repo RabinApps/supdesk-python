@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from .common import Model, NotRequired, PaginationParams, TypedDict
 
@@ -31,8 +30,8 @@ class BetaProgram(Model):
     status: str = ""
     allow_public_signup: bool = False
     #: ISO 8601 timestamp.
-    feedback_deadline: Optional[str] = None
-    created_at: Optional[str] = None
+    feedback_deadline: str | None = None
+    created_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -44,9 +43,9 @@ class BetaTester(Model):
     source: str = ""
     #: ``invited`` or ``joined``.
     status: str = ""
-    end_user_id: Optional[str] = None
-    invited_at: Optional[str] = None
-    joined_at: Optional[str] = None
+    end_user_id: str | None = None
+    invited_at: str | None = None
+    joined_at: str | None = None
 
 
 class BetaProgramListParams(PaginationParams, total=False):

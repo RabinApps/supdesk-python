@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, Optional
+from typing import Literal
 
 from .common import Locale, Model, NotRequired, PaginationParams, PostStatus, TypedDict
 
@@ -27,7 +27,7 @@ class Submission(Model):
     #: One of :data:`~supdesk.types.common.PostStatus`.
     status: str = ""
     #: ISO 8601 timestamp.
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class SubmissionListParams(PaginationParams, total=False):

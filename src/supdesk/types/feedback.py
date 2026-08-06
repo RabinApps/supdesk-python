@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 from .common import Locale, Model, NotRequired, PaginationParams, PostStatus, TypedDict
 
@@ -19,7 +18,7 @@ class Feedback(Model):
     #: One of :data:`~supdesk.types.common.PostStatus`.
     status: str = ""
     #: ISO 8601 timestamp.
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
 
 class FeedbackListParams(PaginationParams, total=False):

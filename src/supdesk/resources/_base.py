@@ -7,7 +7,8 @@ rather than being repeated across nine resources.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Type, TypeVar
+from collections.abc import Mapping
+from typing import Any, TypeVar
 
 from .._http import UNSET, AsyncHttpClient, HttpClient
 from .._query import QueryParams, prune
@@ -28,7 +29,7 @@ class RequestOptions(TypedDict, total=False):
     """
 
     #: Overrides the client-level timeout, in seconds. ``0`` or ``None`` disables it.
-    timeout: NotRequired[Optional[float]]
+    timeout: NotRequired[float | None]
     #: Extra headers for this request only. ``authorization`` cannot be overridden.
     headers: NotRequired[Mapping[str, str]]
 
@@ -38,13 +39,14 @@ def _unwrap(payload: Any) -> Any:
     return payload.get("data") if isinstance(payload, dict) else None
 
 
-def _call_kwargs(options: Optional[RequestOptions]) -> Dict[str, Any]:
+def _call_kwargs(options: RequestOptions | None) -> dict[str, Any]:
     opts = options or {}
     return {
         "headers": opts.get("headers"),
-        # `in` rather than `.get`, so an explicit `{"timeout": None}` can mean
-        # "no deadline for this call" instead of "use the client default".
-        "timeout": opts["timeout"] if "timeout" in opts else UNSET,
+        # An explicit `{"timeout": None}` means "no deadline for this call",
+        # which `.get(..., UNSET)` preserves: only a missing key falls back to
+        # the client default.
+        "timeout": opts.get("timeout", UNSET),
     }
 
 
@@ -56,7 +58,7 @@ class _Shared:
         return prune(params)
 
     @staticmethod
-    def _body(params: Mapping[str, Any]) -> Dict[str, Any]:
+    def _body(params: Mapping[str, Any]) -> dict[str, Any]:
         return prune(params)
 
 
@@ -68,28 +70,26 @@ class APIResource(_Shared):
 
     def _get_model(
         self,
-        model: Type[M],
+        model: type[M],
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
+        query: QueryParams | None = None,
         body: Any = None,
-        options: Optional[RequestOptions] = None,
+        options: RequestOptions | None = None,
     ) -> M:
-        payload = self._http.request(
-            method, path, query=query, body=body, **_call_kwargs(options)
-        )
+        payload = self._http.request(method, path, query=query, body=body, **_call_kwargs(options))
         return model.from_dict(_unwrap(payload))
 
     def _get_models(
         self,
-        model: Type[M],
+        model: type[M],
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
-        options: Optional[RequestOptions] = None,
-    ) -> List[M]:
+        query: QueryParams | None = None,
+        options: RequestOptions | None = None,
+    ) -> list[M]:
         payload = self._http.request(method, path, query=query, **_call_kwargs(options))
         data = _unwrap(payload)
         return [model.from_dict(item) for item in (data if isinstance(data, list) else [])]
@@ -100,20 +100,20 @@ class APIResource(_Shared):
         path: str,
         *,
         body: Any = None,
-        options: Optional[RequestOptions] = None,
+        options: RequestOptions | None = None,
     ) -> None:
         self._http.request(method, path, body=body, **_call_kwargs(options))
 
     def _list_page(
         self,
-        model: Type[M],
+        model: type[M],
         path: str,
-        params: Optional[QueryParams] = None,
-        options: Optional[RequestOptions] = None,
+        params: QueryParams | None = None,
+        options: RequestOptions | None = None,
     ) -> Page[M]:
         call = _call_kwargs(options)
 
-        def fetch(query: Dict[str, Any]) -> Any:
+        def fetch(query: dict[str, Any]) -> Any:
             return self._http.request("GET", path, query=query, **call)
 
         start = dict(params or {})
@@ -128,13 +128,13 @@ class AsyncAPIResource(_Shared):
 
     async def _get_model(
         self,
-        model: Type[M],
+        model: type[M],
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
+        query: QueryParams | None = None,
         body: Any = None,
-        options: Optional[RequestOptions] = None,
+        options: RequestOptions | None = None,
     ) -> M:
         payload = await self._http.request(
             method, path, query=query, body=body, **_call_kwargs(options)
@@ -143,13 +143,13 @@ class AsyncAPIResource(_Shared):
 
     async def _get_models(
         self,
-        model: Type[M],
+        model: type[M],
         method: str,
         path: str,
         *,
-        query: Optional[QueryParams] = None,
-        options: Optional[RequestOptions] = None,
-    ) -> List[M]:
+        query: QueryParams | None = None,
+        options: RequestOptions | None = None,
+    ) -> list[M]:
         payload = await self._http.request(method, path, query=query, **_call_kwargs(options))
         data = _unwrap(payload)
         return [model.from_dict(item) for item in (data if isinstance(data, list) else [])]
@@ -160,20 +160,20 @@ class AsyncAPIResource(_Shared):
         path: str,
         *,
         body: Any = None,
-        options: Optional[RequestOptions] = None,
+        options: RequestOptions | None = None,
     ) -> None:
         await self._http.request(method, path, body=body, **_call_kwargs(options))
 
     async def _list_page(
         self,
-        model: Type[M],
+        model: type[M],
         path: str,
-        params: Optional[QueryParams] = None,
-        options: Optional[RequestOptions] = None,
+        params: QueryParams | None = None,
+        options: RequestOptions | None = None,
     ) -> AsyncPage[M]:
         call = _call_kwargs(options)
 
-        async def fetch(query: Dict[str, Any]) -> Any:
+        async def fetch(query: dict[str, Any]) -> Any:
             return await self._http.request("GET", path, query=query, **call)
 
         start = dict(params or {})

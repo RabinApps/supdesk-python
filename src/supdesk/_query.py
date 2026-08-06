@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Mapping, Sequence
+from typing import Any, Union
 from urllib.parse import quote, urlencode
 
 QueryValue = Union[str, int, float, bool, None, Sequence[str]]
@@ -11,7 +12,7 @@ QueryParams = Mapping[str, QueryValue]
 __all__ = ["QueryParams", "QueryValue", "build_query", "encode_path_segment", "join_url", "prune"]
 
 
-def prune(params: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+def prune(params: Mapping[str, Any] | None) -> dict[str, Any]:
     """Drop keys whose value is ``None``.
 
     TypeScript distinguishes ``undefined`` (unset) from ``null`` (send empty);
@@ -26,7 +27,7 @@ def prune(params: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     return {key: value for key, value in params.items() if value is not None}
 
 
-def build_query(params: Optional[QueryParams] = None) -> str:
+def build_query(params: QueryParams | None = None) -> str:
     """Serialize query parameters, including the leading ``?``.
 
     Sequence values are repeated (``?labels=a&labels=b``). Booleans are
@@ -36,7 +37,7 @@ def build_query(params: Optional[QueryParams] = None) -> str:
     if not params:
         return ""
 
-    pairs: List[Tuple[str, str]] = []
+    pairs: list[tuple[str, str]] = []
 
     for key, value in params.items():
         if value is None:
@@ -70,7 +71,7 @@ def join_url(base_url: str, path: str) -> str:
     return f"{base_url.rstrip('/')}/{path.lstrip('/')}"
 
 
-def encode_path_segment(segment: Union[str, int]) -> str:
+def encode_path_segment(segment: str | int) -> str:
     """Percent-encode a path segment.
 
     Ids come from the caller, so an id containing ``/`` or ``?`` must not be

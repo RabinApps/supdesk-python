@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal, Optional
+from typing import Literal
 
 from .common import Model, NotRequired, PaginationParams, TypedDict
 
@@ -25,15 +25,15 @@ class WaitlistSignup(Model):
     #: One of :data:`WaitlistStatus`.
     status: str = ""
     #: Queue position, or ``None`` once the signup leaves the queue.
-    position: Optional[int] = None
+    position: int | None = None
     referral_count: int = 0
     referral_code: str = ""
     token: str = ""
     source: str = ""
     #: ISO 8601 timestamp.
-    created_at: Optional[str] = None
-    invited_at: Optional[str] = None
-    joined_at: Optional[str] = None
+    created_at: str | None = None
+    invited_at: str | None = None
+    joined_at: str | None = None
 
 
 class WaitlistListParams(PaginationParams, total=False):

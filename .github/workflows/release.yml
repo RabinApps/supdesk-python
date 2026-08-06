@@ -1,0 +1,63 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: pip install build twine
+
+      - name: Build
+        run: python -m build
+
+      - name: Twine check
+        run: twine check dist/*
+
+      - name: Verify version matches tag
+        run: |
+          python - <<'EOF'
+          import glob
+          import tarfile
+          import zipfile
+
+          tag = "${{ github.ref_name }}".removeprefix("v")
+          expected = tag
+
+          sdist = glob.glob("dist/*.tar.gz")[0]
+          with tarfile.open(sdist) as tf:
+              pkginfo = next(
+                  n for n in tf.getnames() if n == "PKG-INFO" or n.endswith("/PKG-INFO")
+              )
+              built = tf.extractfile(pkginfo).read().decode()
+          assert any(
+              line == f"Version: {expected}" for line in built.splitlines()
+          ), f"sdist version mismatch (expected {expected})"
+
+          wheel = glob.glob("dist/*.whl")[0]
+          with zipfile.ZipFile(wheel) as zf:
+              name = next(
+                  n for n in zf.namelist() if n.endswith(".dist-info/METADATA")
+              )
+              built = zf.read(name).decode()
+          assert any(
+              line == f"Version: {expected}" for line in built.splitlines()
+          ), f"wheel version mismatch (expected {expected})"
+          EOF
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

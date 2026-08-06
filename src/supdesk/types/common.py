@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import sys
-from typing import Any, Dict, Type, TypeVar
-
-from typing import Literal
+from typing import Any, ClassVar, Literal, TypeVar
 
 if sys.version_info >= (3, 11):
     from typing import NotRequired, TypedDict
@@ -16,9 +14,9 @@ else:  # pragma: no cover - exercised on 3.9/3.10 in CI
 __all__ = [
     "Locale",
     "Model",
+    "NotRequired",
     "PaginationParams",
     "PostStatus",
-    "NotRequired",
     "TypedDict",
 ]
 
@@ -46,10 +44,10 @@ class Model:
 
     #: The untouched response payload. Class-level fallback for hand-built
     #: instances; :meth:`from_dict` gives each instance its own.
-    raw: Dict[str, Any] = {}
+    raw: ClassVar[dict[str, Any]] = {}
 
     @classmethod
-    def from_dict(cls: Type[M], payload: Any) -> M:
+    def from_dict(cls: type[M], payload: Any) -> M:
         data = payload if isinstance(payload, dict) else {}
         names = {field.name for field in dataclasses.fields(cls)}  # type: ignore[arg-type]
 

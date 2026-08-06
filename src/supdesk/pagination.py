@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Awaitable, Iterator
 from dataclasses import dataclass
 from typing import (
     Any,
-    AsyncIterator,
-    Awaitable,
     Callable,
-    Dict,
     Generic,
-    Iterator,
-    List,
-    Optional,
     TypeVar,
 )
 
@@ -47,14 +42,14 @@ class _BasePage(Generic[T]):
     def __init__(
         self,
         response: Any,
-        params: Dict[str, Any],
+        params: dict[str, Any],
         parse: Callable[[Any], T],
     ) -> None:
         raw_data = response.get("data") if isinstance(response, dict) else None
         items = raw_data if isinstance(raw_data, list) else []
 
         #: The items on *this* page. Iterating the page walks every page.
-        self.data: List[T] = [parse(item) for item in items]
+        self.data: list[T] = [parse(item) for item in items]
         #: Limit, offset and ``has_more`` as reported by the server.
         self.pagination = PaginationMeta.from_dict(
             response.get("pagination") if isinstance(response, dict) else None,
@@ -73,7 +68,7 @@ class _BasePage(Generic[T]):
         """
         return self.pagination.has_more and len(self.data) > 0
 
-    def next_page_params(self) -> Optional[Dict[str, Any]]:
+    def next_page_params(self) -> dict[str, Any] | None:
         """Query parameters that would fetch the next page, or ``None``."""
         if not self.has_next_page():
             return None
@@ -113,8 +108,8 @@ class Page(_BasePage[T]):
     def __init__(
         self,
         response: Any,
-        fetch_page: Callable[[Dict[str, Any]], Any],
-        params: Dict[str, Any],
+        fetch_page: Callable[[dict[str, Any]], Any],
+        params: dict[str, Any],
         parse: Callable[[Any], T],
     ) -> None:
         super().__init__(response, params, parse)
@@ -137,7 +132,7 @@ class Page(_BasePage[T]):
                 return
             page = page.get_next_page()
 
-    def to_list(self) -> List[T]:
+    def to_list(self) -> list[T]:
         """Collect every remaining item into a list.
 
         Convenience for small result sets — this buys the whole collection into
@@ -159,8 +154,8 @@ class AsyncPage(_BasePage[T]):
     def __init__(
         self,
         response: Any,
-        fetch_page: Callable[[Dict[str, Any]], Awaitable[Any]],
-        params: Dict[str, Any],
+        fetch_page: Callable[[dict[str, Any]], Awaitable[Any]],
+        params: dict[str, Any],
         parse: Callable[[Any], T],
     ) -> None:
         super().__init__(response, params, parse)
@@ -184,6 +179,6 @@ class AsyncPage(_BasePage[T]):
                 return
             page = await page.get_next_page()
 
-    async def to_list(self) -> List[T]:
+    async def to_list(self) -> list[T]:
         """Collect every remaining item into a list."""
         return [item async for item in self]

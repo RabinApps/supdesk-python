@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+import builtins
 
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
@@ -19,10 +19,10 @@ class Changelog(APIResource):
     def list(
         self,
         *,
-        locale: Optional[Locale] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        locale: Locale | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[ChangelogEntry]:
         """``GET /changelog`` — iterating the result walks every page."""
         params = self._query({"locale": locale, "limit": limit, "offset": offset})
@@ -32,8 +32,8 @@ class Changelog(APIResource):
         self,
         entry_id: str,
         *,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``GET /changelog/{id}``"""
         return self._get_model(
@@ -48,12 +48,12 @@ class Changelog(APIResource):
         self,
         *,
         title: str,
-        body: Optional[str] = None,
-        labels: Optional[List[str]] = None,
-        version: Optional[str] = None,
-        status: Optional[ChangelogStatus] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        labels: builtins.list[str] | None = None,
+        version: str | None = None,
+        status: ChangelogStatus | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``POST /changelog`` — requires a paid plan."""
         payload = self._body(
@@ -74,13 +74,13 @@ class Changelog(APIResource):
         self,
         entry_id: str,
         *,
-        title: Optional[str] = None,
-        body: Optional[str] = None,
-        labels: Optional[List[str]] = None,
-        version: Optional[str] = None,
-        status: Optional[ChangelogStatus] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        title: str | None = None,
+        body: str | None = None,
+        labels: builtins.list[str] | None = None,
+        version: str | None = None,
+        status: ChangelogStatus | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``PATCH /changelog/{id}`` — requires a paid plan."""
         payload = self._body(
@@ -101,7 +101,7 @@ class Changelog(APIResource):
             options=request_options,
         )
 
-    def delete(self, entry_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
+    def delete(self, entry_id: str, *, request_options: RequestOptions | None = None) -> None:
         """``DELETE /changelog/{id}`` — requires a paid plan."""
         self._no_content(
             "DELETE",
@@ -116,10 +116,10 @@ class AsyncChangelog(AsyncAPIResource):
     async def list(
         self,
         *,
-        locale: Optional[Locale] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        locale: Locale | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[ChangelogEntry]:
         """``GET /changelog`` — ``async for`` over the result walks every page."""
         params = self._query({"locale": locale, "limit": limit, "offset": offset})
@@ -129,8 +129,8 @@ class AsyncChangelog(AsyncAPIResource):
         self,
         entry_id: str,
         *,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``GET /changelog/{id}``"""
         return await self._get_model(
@@ -145,12 +145,12 @@ class AsyncChangelog(AsyncAPIResource):
         self,
         *,
         title: str,
-        body: Optional[str] = None,
-        labels: Optional[List[str]] = None,
-        version: Optional[str] = None,
-        status: Optional[ChangelogStatus] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        body: str | None = None,
+        labels: builtins.list[str] | None = None,
+        version: str | None = None,
+        status: ChangelogStatus | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``POST /changelog`` — requires a paid plan."""
         payload = self._body(
@@ -171,13 +171,13 @@ class AsyncChangelog(AsyncAPIResource):
         self,
         entry_id: str,
         *,
-        title: Optional[str] = None,
-        body: Optional[str] = None,
-        labels: Optional[List[str]] = None,
-        version: Optional[str] = None,
-        status: Optional[ChangelogStatus] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        title: str | None = None,
+        body: str | None = None,
+        labels: builtins.list[str] | None = None,
+        version: str | None = None,
+        status: ChangelogStatus | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``PATCH /changelog/{id}`` — requires a paid plan."""
         payload = self._body(
@@ -198,9 +198,7 @@ class AsyncChangelog(AsyncAPIResource):
             options=request_options,
         )
 
-    async def delete(
-        self, entry_id: str, *, request_options: Optional[RequestOptions] = None
-    ) -> None:
+    async def delete(self, entry_id: str, *, request_options: RequestOptions | None = None) -> None:
         """``DELETE /changelog/{id}`` — requires a paid plan."""
         await self._no_content(
             "DELETE",

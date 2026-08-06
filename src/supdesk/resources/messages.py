@@ -6,8 +6,6 @@ one.
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
 from ..types.common import Locale
@@ -33,17 +31,17 @@ class Messages(APIResource):
     def list(
         self,
         *,
-        status: Optional[ThreadStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: ThreadStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[Thread]:
         """``GET /messages`` — auto-paging over threads."""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return self._list_page(Thread, "/messages", params, request_options)
 
     def get(
-        self, thread_id: str, *, request_options: Optional[RequestOptions] = None
+        self, thread_id: str, *, request_options: RequestOptions | None = None
     ) -> ThreadWithMessages:
         """``GET /messages/{thread_id}`` — includes the thread's messages."""
         return self._get_model(
@@ -54,11 +52,11 @@ class Messages(APIResource):
         self,
         *,
         email: str,
-        name: Optional[str] = None,
-        subject: Optional[str] = None,
-        body: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        name: str | None = None,
+        subject: str | None = None,
+        body: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
         """``POST /messages`` — opens a thread with its initial message. Requires a paid plan."""
         payload = self._body(
@@ -78,9 +76,9 @@ class Messages(APIResource):
         self,
         thread_id: str,
         *,
-        status: Optional[ThreadStatus] = None,
-        subject: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: ThreadStatus | None = None,
+        subject: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
         """``PATCH /messages/{thread_id}`` — requires a paid plan."""
         payload = self._body({"status": status, "subject": subject})
@@ -92,7 +90,7 @@ class Messages(APIResource):
             options=request_options,
         )
 
-    def delete(self, thread_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
+    def delete(self, thread_id: str, *, request_options: RequestOptions | None = None) -> None:
         """``DELETE /messages/{thread_id}`` — requires a paid plan."""
         self._no_content("DELETE", _thread_path(thread_id), options=request_options)
 
@@ -101,9 +99,9 @@ class Messages(APIResource):
         thread_id: str,
         *,
         body: str,
-        sender: Optional[MessageSender] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        sender: MessageSender | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Message:
         """``POST /messages/{thread_id}/messages`` — appends a reply. Requires a paid plan."""
         payload = self._body({"body": body, "sender": sender, "locale": locale})
@@ -122,17 +120,17 @@ class AsyncMessages(AsyncAPIResource):
     async def list(
         self,
         *,
-        status: Optional[ThreadStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: ThreadStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[Thread]:
         """``GET /messages`` — auto-paging over threads."""
         params = self._query({"status": status, "limit": limit, "offset": offset})
         return await self._list_page(Thread, "/messages", params, request_options)
 
     async def get(
-        self, thread_id: str, *, request_options: Optional[RequestOptions] = None
+        self, thread_id: str, *, request_options: RequestOptions | None = None
     ) -> ThreadWithMessages:
         """``GET /messages/{thread_id}`` — includes the thread's messages."""
         return await self._get_model(
@@ -143,11 +141,11 @@ class AsyncMessages(AsyncAPIResource):
         self,
         *,
         email: str,
-        name: Optional[str] = None,
-        subject: Optional[str] = None,
-        body: Optional[str] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        name: str | None = None,
+        subject: str | None = None,
+        body: str | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
         """``POST /messages`` — opens a thread with its initial message. Requires a paid plan."""
         payload = self._body(
@@ -167,9 +165,9 @@ class AsyncMessages(AsyncAPIResource):
         self,
         thread_id: str,
         *,
-        status: Optional[ThreadStatus] = None,
-        subject: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        status: ThreadStatus | None = None,
+        subject: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
         """``PATCH /messages/{thread_id}`` — requires a paid plan."""
         payload = self._body({"status": status, "subject": subject})
@@ -182,7 +180,7 @@ class AsyncMessages(AsyncAPIResource):
         )
 
     async def delete(
-        self, thread_id: str, *, request_options: Optional[RequestOptions] = None
+        self, thread_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
         """``DELETE /messages/{thread_id}`` — requires a paid plan."""
         await self._no_content("DELETE", _thread_path(thread_id), options=request_options)
@@ -192,9 +190,9 @@ class AsyncMessages(AsyncAPIResource):
         thread_id: str,
         *,
         body: str,
-        sender: Optional[MessageSender] = None,
-        locale: Optional[Locale] = None,
-        request_options: Optional[RequestOptions] = None,
+        sender: MessageSender | None = None,
+        locale: Locale | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Message:
         """``POST /messages/{thread_id}/messages`` — appends a reply. Requires a paid plan."""
         payload = self._body({"body": body, "sender": sender, "locale": locale})

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
 from ..types.waitlist import WaitlistSignup, WaitlistStatus
@@ -24,20 +22,18 @@ class Waitlist(APIResource):
     def list(
         self,
         *,
-        search: Optional[str] = None,
-        status: Optional[WaitlistStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        search: str | None = None,
+        status: WaitlistStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> Page[WaitlistSignup]:
         """``GET /waitlist/signups`` — note the API's default page size is 25 here, not 20."""
-        params = self._query(
-            {"search": search, "status": status, "limit": limit, "offset": offset}
-        )
+        params = self._query({"search": search, "status": status, "limit": limit, "offset": offset})
         return self._list_page(WaitlistSignup, _PATH, params, request_options)
 
     def get(
-        self, signup_id: str, *, request_options: Optional[RequestOptions] = None
+        self, signup_id: str, *, request_options: RequestOptions | None = None
     ) -> WaitlistSignup:
         """``GET /waitlist/signups/{id}``"""
         return self._get_model(
@@ -48,21 +44,19 @@ class Waitlist(APIResource):
         self,
         *,
         email: str,
-        referral_code: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        referral_code: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
         """``POST /waitlist/signups`` — requires a paid plan."""
         payload = self._body({"email": email, "referral_code": referral_code})
-        return self._get_model(
-            WaitlistSignup, "POST", _PATH, body=payload, options=request_options
-        )
+        return self._get_model(WaitlistSignup, "POST", _PATH, body=payload, options=request_options)
 
     def update(
         self,
         signup_id: str,
         *,
         status: WaitlistStatus,
-        request_options: Optional[RequestOptions] = None,
+        request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
         """``PATCH /waitlist/signups/{id}`` — moves a signup between waiting/invited/joined."""
         return self._get_model(
@@ -73,7 +67,7 @@ class Waitlist(APIResource):
             options=request_options,
         )
 
-    def delete(self, signup_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
+    def delete(self, signup_id: str, *, request_options: RequestOptions | None = None) -> None:
         """``DELETE /waitlist/signups/{id}`` — requires a paid plan."""
         self._no_content("DELETE", _signup_path(signup_id), options=request_options)
 
@@ -84,20 +78,18 @@ class AsyncWaitlist(AsyncAPIResource):
     async def list(
         self,
         *,
-        search: Optional[str] = None,
-        status: Optional[WaitlistStatus] = None,
-        limit: Optional[int] = None,
-        offset: Optional[int] = None,
-        request_options: Optional[RequestOptions] = None,
+        search: str | None = None,
+        status: WaitlistStatus | None = None,
+        limit: int | None = None,
+        offset: int | None = None,
+        request_options: RequestOptions | None = None,
     ) -> AsyncPage[WaitlistSignup]:
         """``GET /waitlist/signups`` — note the API's default page size is 25 here, not 20."""
-        params = self._query(
-            {"search": search, "status": status, "limit": limit, "offset": offset}
-        )
+        params = self._query({"search": search, "status": status, "limit": limit, "offset": offset})
         return await self._list_page(WaitlistSignup, _PATH, params, request_options)
 
     async def get(
-        self, signup_id: str, *, request_options: Optional[RequestOptions] = None
+        self, signup_id: str, *, request_options: RequestOptions | None = None
     ) -> WaitlistSignup:
         """``GET /waitlist/signups/{id}``"""
         return await self._get_model(
@@ -108,8 +100,8 @@ class AsyncWaitlist(AsyncAPIResource):
         self,
         *,
         email: str,
-        referral_code: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
+        referral_code: str | None = None,
+        request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
         """``POST /waitlist/signups`` — requires a paid plan."""
         payload = self._body({"email": email, "referral_code": referral_code})
@@ -122,7 +114,7 @@ class AsyncWaitlist(AsyncAPIResource):
         signup_id: str,
         *,
         status: WaitlistStatus,
-        request_options: Optional[RequestOptions] = None,
+        request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
         """``PATCH /waitlist/signups/{id}`` — moves a signup between waiting/invited/joined."""
         return await self._get_model(
@@ -134,7 +126,7 @@ class AsyncWaitlist(AsyncAPIResource):
         )
 
     async def delete(
-        self, signup_id: str, *, request_options: Optional[RequestOptions] = None
+        self, signup_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
         """``DELETE /waitlist/signups/{id}`` — requires a paid plan."""
         await self._no_content("DELETE", _signup_path(signup_id), options=request_options)
