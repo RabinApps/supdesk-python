@@ -250,7 +250,7 @@ def test_parse_retry_after_http_date_in_the_past() -> None:
 
 def test_parse_retry_after_naive_http_date() -> None:
     # An HTTP-date without a zone is GMT by definition.
-    future = datetime.utcnow() + timedelta(seconds=30)
+    future = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(seconds=30)
     assert parse_retry_after(future.strftime("%a, %d %b %Y %H:%M:%S GMT"), now=time.time()) > 20.0
 
 
