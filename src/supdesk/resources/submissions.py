@@ -51,7 +51,7 @@ class Submissions(APIResource):
     ) -> Submission:
         """``POST /submissions``
 
-        Counts against the monthly submission quota and requires a paid plan.
+        Counts against the monthly submission quota.
         """
         payload = self._body(
             {
@@ -106,7 +106,7 @@ class AsyncSubmissions(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> Submission:
-        """``POST /submissions`` — metered, and requires a paid plan."""
+        """``POST /submissions`` — counts against the monthly submission quota."""
         payload = self._body(
             {
                 "type": type,

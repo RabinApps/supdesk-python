@@ -14,6 +14,7 @@ else:  # pragma: no cover - exercised on 3.9/3.10 in CI
 __all__ = [
     "Locale",
     "Model",
+    "ModerationStatus",
     "NotRequired",
     "PaginationParams",
     "PostStatus",
@@ -21,10 +22,17 @@ __all__ = [
 ]
 
 #: Locales SupDesk accepts for end-user notification emails and content.
-Locale = Literal["en", "de", "es", "fr", "it", "ja", "ru", "zh"]
+Locale = Literal["en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ru", "zh"]
 
 #: Shared workflow status across submissions and feedback.
-PostStatus = Literal["open", "planned", "in_progress", "done"]
+PostStatus = Literal["backlog", "open", "planned", "in_progress", "done"]
+
+#: Where a post sits in spam moderation.
+#:
+#: Every post created through the API runs the same spam assessment as a portal
+#: submission. A held post triggers no notifications and waits in Spam &
+#: moderation in the console for a team member to review.
+ModerationStatus = Literal["published", "pending", "spam"]
 
 M = TypeVar("M", bound="Model")
 

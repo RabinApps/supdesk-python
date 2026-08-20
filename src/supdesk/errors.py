@@ -12,7 +12,6 @@ from typing import Any
 
 __all__ = [
     "SUPDESK_ERROR_CODES",
-    "ForbiddenError",
     "InternalServerError",
     "InvalidRequestError",
     "LimitReachedError",
@@ -36,7 +35,6 @@ __all__ = [
 SUPDESK_ERROR_CODES = (
     "invalid_request",
     "unauthorized",
-    "forbidden",
     "not_found",
     "limit_reached",
     "rate_limited",
@@ -149,10 +147,6 @@ class UnauthorizedError(SupDeskAPIError):
     """401 — missing, malformed, revoked, or unknown API key."""
 
 
-class ForbiddenError(SupDeskAPIError):
-    """403 — valid key, but the plan does not allow this action. Writes need Pro."""
-
-
 class NotFoundError(SupDeskAPIError):
     """404 — unknown route, or no such resource in this project."""
 
@@ -179,7 +173,6 @@ class InternalServerError(SupDeskAPIError):
 _BY_CODE = {
     "invalid_request": InvalidRequestError,
     "unauthorized": UnauthorizedError,
-    "forbidden": ForbiddenError,
     "not_found": NotFoundError,
     "rate_limited": RateLimitedError,
     "limit_reached": LimitReachedError,
@@ -189,7 +182,6 @@ _BY_CODE = {
 _BY_STATUS = {
     400: InvalidRequestError,
     401: UnauthorizedError,
-    403: ForbiddenError,
     404: NotFoundError,
     # An undocumented 429 shape is treated as throttling rather than quota:
     # retrying a throttle is harmless, whereas treating a throttle as a hard

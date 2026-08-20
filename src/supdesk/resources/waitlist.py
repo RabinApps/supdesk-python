@@ -47,7 +47,7 @@ class Waitlist(APIResource):
         referral_code: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
-        """``POST /waitlist/signups`` — requires a paid plan."""
+        """``POST /waitlist/signups``"""
         payload = self._body({"email": email, "referral_code": referral_code})
         return self._get_model(WaitlistSignup, "POST", _PATH, body=payload, options=request_options)
 
@@ -68,7 +68,7 @@ class Waitlist(APIResource):
         )
 
     def delete(self, signup_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /waitlist/signups/{id}`` — requires a paid plan."""
+        """``DELETE /waitlist/signups/{id}``"""
         self._no_content("DELETE", _signup_path(signup_id), options=request_options)
 
 
@@ -103,7 +103,7 @@ class AsyncWaitlist(AsyncAPIResource):
         referral_code: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> WaitlistSignup:
-        """``POST /waitlist/signups`` — requires a paid plan."""
+        """``POST /waitlist/signups``"""
         payload = self._body({"email": email, "referral_code": referral_code})
         return await self._get_model(
             WaitlistSignup, "POST", _PATH, body=payload, options=request_options
@@ -128,5 +128,5 @@ class AsyncWaitlist(AsyncAPIResource):
     async def delete(
         self, signup_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /waitlist/signups/{id}`` — requires a paid plan."""
+        """``DELETE /waitlist/signups/{id}``"""
         await self._no_content("DELETE", _signup_path(signup_id), options=request_options)

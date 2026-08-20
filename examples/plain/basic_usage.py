@@ -25,14 +25,22 @@ def sync_example() -> None:
             locale="en",
         )
         print(f"created feedback {created.id}")
+        # Every post created through the API runs the same spam assessment as a
+        # portal submission. A held post notifies nobody until a team member
+        # clears it in the console.
+        if created.moderation_status != "published":
+            print(f"  held for moderation: {created.moderation_status}")
 
         # Iterating a list walks every page automatically.
         for entry in client.changelog.list(locale="en", limit=10):
             print(entry.title)
 
         # Or hold one page and step through it manually.
-        page = client.submissions.list(status="open", limit=5)
+        page = client.submissions.list(status="backlog", limit=5)
         print(f"page of {len(page.data)}: offset {page.pagination.offset}")
+        for submission in page.data:
+            visibility = "private" if submission.is_private else "public"
+            print(f"  {submission.title} [{visibility}/{submission.moderation_status}]")
         if page.has_next_page():
             next_page = page.get_next_page()
             print(f"next page holds {len(next_page.data)} entries")

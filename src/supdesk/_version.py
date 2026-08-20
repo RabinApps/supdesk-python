@@ -4,4 +4,4 @@ Hatchling reads it at build time, the `User-Agent` header reads it at runtime,
 and the release workflow checks it against the git tag.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

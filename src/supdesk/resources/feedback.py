@@ -47,8 +47,7 @@ class FeedbackResource(APIResource):
     ) -> Feedback:
         """``POST /feedback``
 
-        Metered against the same monthly quota as ``submissions.create`` and
-        requires a paid plan.
+        Metered against the same monthly quota as ``submissions.create``.
         """
         payload = self._body(
             {"title": title, "email": email, "body": body, "name": name, "locale": locale}
@@ -92,7 +91,7 @@ class AsyncFeedbackResource(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> Feedback:
-        """``POST /feedback`` — metered, and requires a paid plan."""
+        """``POST /feedback`` — counts against the monthly submission quota."""
         payload = self._body(
             {"title": title, "email": email, "body": body, "name": name, "locale": locale}
         )

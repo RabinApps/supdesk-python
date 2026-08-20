@@ -62,7 +62,7 @@ class BetaPrograms(APIResource):
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> BetaProgram:
-        """``POST /beta/programs`` — requires a paid plan."""
+        """``POST /beta/programs``"""
         payload = self._body(
             {
                 "name": name,
@@ -93,7 +93,7 @@ class BetaPrograms(APIResource):
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> BetaProgram:
-        """``PATCH /beta/programs/{id}`` — requires a paid plan."""
+        """``PATCH /beta/programs/{id}``"""
         payload = self._body(
             {
                 "name": name,
@@ -115,7 +115,7 @@ class BetaPrograms(APIResource):
         )
 
     def delete(self, program_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /beta/programs/{id}`` — requires a paid plan."""
+        """``DELETE /beta/programs/{id}``"""
         self._no_content("DELETE", _program_path(program_id), options=request_options)
 
 
@@ -157,7 +157,7 @@ class BetaTesters(APIResource):
         email: str,
         request_options: RequestOptions | None = None,
     ) -> BetaTester:
-        """``POST /beta/programs/{program_id}/testers`` — requires a paid plan."""
+        """``POST /beta/programs/{program_id}/testers``"""
         return self._get_model(
             BetaTester,
             "POST",
@@ -169,7 +169,7 @@ class BetaTesters(APIResource):
     def delete(
         self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /beta/programs/{program_id}/testers/{id}`` — requires a paid plan."""
+        """``DELETE /beta/programs/{program_id}/testers/{id}``"""
         self._no_content(
             "DELETE",
             f"{_testers_path(program_id)}/{encode_path_segment(tester_id)}",
@@ -221,7 +221,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> BetaProgram:
-        """``POST /beta/programs`` — requires a paid plan."""
+        """``POST /beta/programs``"""
         payload = self._body(
             {
                 "name": name,
@@ -252,7 +252,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> BetaProgram:
-        """``PATCH /beta/programs/{id}`` — requires a paid plan."""
+        """``PATCH /beta/programs/{id}``"""
         payload = self._body(
             {
                 "name": name,
@@ -276,7 +276,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
     async def delete(
         self, program_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /beta/programs/{id}`` — requires a paid plan."""
+        """``DELETE /beta/programs/{id}``"""
         await self._no_content("DELETE", _program_path(program_id), options=request_options)
 
 
@@ -314,7 +314,7 @@ class AsyncBetaTesters(AsyncAPIResource):
         email: str,
         request_options: RequestOptions | None = None,
     ) -> BetaTester:
-        """``POST /beta/programs/{program_id}/testers`` — requires a paid plan."""
+        """``POST /beta/programs/{program_id}/testers``"""
         return await self._get_model(
             BetaTester,
             "POST",
@@ -326,7 +326,7 @@ class AsyncBetaTesters(AsyncAPIResource):
     async def delete(
         self, program_id: str, tester_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /beta/programs/{program_id}/testers/{id}`` — requires a paid plan."""
+        """``DELETE /beta/programs/{program_id}/testers/{id}``"""
         await self._no_content(
             "DELETE",
             f"{_testers_path(program_id)}/{encode_path_segment(tester_id)}",

@@ -69,7 +69,7 @@ class Articles(APIResource):
         category_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> Article:
-        """``POST /articles`` — requires a paid plan."""
+        """``POST /articles``"""
         payload = self._body(
             {
                 "title": title,
@@ -93,7 +93,7 @@ class Articles(APIResource):
         status: ArticleStatus | None = None,
         request_options: RequestOptions | None = None,
     ) -> Article:
-        """``PATCH /articles/{id}`` — requires a paid plan."""
+        """``PATCH /articles/{id}``"""
         payload = self._body(
             {
                 "title": title,
@@ -113,7 +113,7 @@ class Articles(APIResource):
         )
 
     def delete(self, article_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /articles/{id}`` — requires a paid plan."""
+        """``DELETE /articles/{id}``"""
         self._no_content("DELETE", _article_path(article_id), options=request_options)
 
 
@@ -166,7 +166,7 @@ class AsyncArticles(AsyncAPIResource):
         category_id: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> Article:
-        """``POST /articles`` — requires a paid plan."""
+        """``POST /articles``"""
         payload = self._body(
             {
                 "title": title,
@@ -192,7 +192,7 @@ class AsyncArticles(AsyncAPIResource):
         status: ArticleStatus | None = None,
         request_options: RequestOptions | None = None,
     ) -> Article:
-        """``PATCH /articles/{id}`` — requires a paid plan."""
+        """``PATCH /articles/{id}``"""
         payload = self._body(
             {
                 "title": title,
@@ -214,5 +214,5 @@ class AsyncArticles(AsyncAPIResource):
     async def delete(
         self, article_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /articles/{id}`` — requires a paid plan."""
+        """``DELETE /articles/{id}``"""
         await self._no_content("DELETE", _article_path(article_id), options=request_options)

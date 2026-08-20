@@ -46,6 +46,7 @@ Homepage = "https://github.com/RabinApps/supdesk-python"
 Documentation = "https://docs.supdesk.app/en/api/authentication"
 Repository = "https://github.com/RabinApps/supdesk-python"
 Issues = "https://github.com/RabinApps/supdesk-python/issues"
+Changelog = "https://github.com/RabinApps/supdesk-python/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
@@ -65,7 +66,7 @@ path = "src/supdesk/_version.py"
 packages = ["src/supdesk"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/supdesk", "tests", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/supdesk", "tests", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
 # Examples are for the repository, not the published package.
 exclude = ["/examples"]
 

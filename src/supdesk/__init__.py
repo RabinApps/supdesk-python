@@ -29,7 +29,6 @@ from ._retry import (
 from ._version import __version__
 from .client import AsyncSupDesk, SupDesk
 from .errors import (
-    ForbiddenError,
     InternalServerError,
     InvalidRequestError,
     LimitReachedError,
@@ -93,7 +92,6 @@ __all__ = [
     "SUPDESK_SIGNATURE_HEADER",
     "AsyncPage",
     "AsyncSupDesk",
-    "ForbiddenError",
     "InternalServerError",
     "InvalidRequestError",
     "LimitReachedError",

@@ -25,7 +25,7 @@ from .changelog import (
     ChangelogStatus,
     ChangelogUpdateParams,
 )
-from .common import Locale, Model, PaginationParams, PostStatus
+from .common import Locale, Model, ModerationStatus, PaginationParams, PostStatus
 from .feedback import Feedback, FeedbackCreateParams, FeedbackListParams
 from .help_center import (
     Article,
@@ -98,6 +98,7 @@ __all__ = [
     "MessageCreateParams",
     "MessageSender",
     "Model",
+    "ModerationStatus",
     "PaginationParams",
     "PostStatus",
     "Submission",

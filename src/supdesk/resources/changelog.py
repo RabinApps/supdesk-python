@@ -55,7 +55,7 @@ class Changelog(APIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
-        """``POST /changelog`` — requires a paid plan."""
+        """``POST /changelog``"""
         payload = self._body(
             {
                 "title": title,
@@ -82,7 +82,7 @@ class Changelog(APIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
-        """``PATCH /changelog/{id}`` — requires a paid plan."""
+        """``PATCH /changelog/{id}``"""
         payload = self._body(
             {
                 "title": title,
@@ -102,7 +102,7 @@ class Changelog(APIResource):
         )
 
     def delete(self, entry_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /changelog/{id}`` — requires a paid plan."""
+        """``DELETE /changelog/{id}``"""
         self._no_content(
             "DELETE",
             f"/changelog/{encode_path_segment(entry_id)}",
@@ -152,7 +152,7 @@ class AsyncChangelog(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
-        """``POST /changelog`` — requires a paid plan."""
+        """``POST /changelog``"""
         payload = self._body(
             {
                 "title": title,
@@ -179,7 +179,7 @@ class AsyncChangelog(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
-        """``PATCH /changelog/{id}`` — requires a paid plan."""
+        """``PATCH /changelog/{id}``"""
         payload = self._body(
             {
                 "title": title,
@@ -199,7 +199,7 @@ class AsyncChangelog(AsyncAPIResource):
         )
 
     async def delete(self, entry_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /changelog/{id}`` — requires a paid plan."""
+        """``DELETE /changelog/{id}``"""
         await self._no_content(
             "DELETE",
             f"/changelog/{encode_path_segment(entry_id)}",

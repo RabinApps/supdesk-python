@@ -6,7 +6,6 @@ import pytest
 
 from supdesk.errors import (
     SUPDESK_ERROR_CODES,
-    ForbiddenError,
     InternalServerError,
     InvalidRequestError,
     LimitReachedError,
@@ -20,7 +19,6 @@ from supdesk.errors import (
 CODE_TO_CLASS = {
     "invalid_request": InvalidRequestError,
     "unauthorized": UnauthorizedError,
-    "forbidden": ForbiddenError,
     "not_found": NotFoundError,
     "rate_limited": RateLimitedError,
     "limit_reached": LimitReachedError,
@@ -44,7 +42,6 @@ def _status_for(code: str) -> int:
     return {
         "invalid_request": 400,
         "unauthorized": 401,
-        "forbidden": 403,
         "not_found": 404,
         "rate_limited": 429,
         "limit_reached": 429,
@@ -57,7 +54,6 @@ def _status_for(code: str) -> int:
     [
         (400, InvalidRequestError),
         (401, UnauthorizedError),
-        (403, ForbiddenError),
         (404, NotFoundError),
         (429, RateLimitedError),
         (500, InternalServerError),
@@ -87,6 +83,20 @@ def test_undocumented_429_maps_to_rate_limited() -> None:
     # while misreporting one as a permanent quota failure is not.
     error = create_api_error(status=429, code="", message="???")
     assert type(error) is RateLimitedError
+
+
+def test_403_falls_back_to_base_error() -> None:
+    # SupDesk no longer documents a 403 code, so one from a proxy or a WAF must
+    # surface intact rather than being re-pointed at some other subclass.
+    error = create_api_error(
+        status=403,
+        code="",
+        message="blocked by edge",
+        body={"detail": "waf"},
+    )
+    assert type(error) is SupDeskAPIError
+    assert error.status == 403
+    assert error.body == {"detail": "waf"}
 
 
 def test_unmapped_status_falls_back_to_base() -> None:
@@ -149,7 +159,6 @@ def test_all_classes_subclass_supdesk_error() -> None:
     for cls in (
         InvalidRequestError,
         UnauthorizedError,
-        ForbiddenError,
         NotFoundError,
         RateLimitedError,
         LimitReachedError,

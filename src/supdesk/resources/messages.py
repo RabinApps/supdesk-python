@@ -58,7 +58,7 @@ class Messages(APIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
-        """``POST /messages`` — opens a thread with its initial message. Requires a paid plan."""
+        """``POST /messages`` — opens a thread with its initial message."""
         payload = self._body(
             {
                 "email": email,
@@ -80,7 +80,7 @@ class Messages(APIResource):
         subject: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
-        """``PATCH /messages/{thread_id}`` — requires a paid plan."""
+        """``PATCH /messages/{thread_id}``"""
         payload = self._body({"status": status, "subject": subject})
         return self._get_model(
             ThreadWithMessages,
@@ -91,7 +91,7 @@ class Messages(APIResource):
         )
 
     def delete(self, thread_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /messages/{thread_id}`` — requires a paid plan."""
+        """``DELETE /messages/{thread_id}``"""
         self._no_content("DELETE", _thread_path(thread_id), options=request_options)
 
     def add_message(
@@ -103,7 +103,7 @@ class Messages(APIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> Message:
-        """``POST /messages/{thread_id}/messages`` — appends a reply. Requires a paid plan."""
+        """``POST /messages/{thread_id}/messages`` — appends a reply."""
         payload = self._body({"body": body, "sender": sender, "locale": locale})
         return self._get_model(
             Message,
@@ -147,7 +147,7 @@ class AsyncMessages(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
-        """``POST /messages`` — opens a thread with its initial message. Requires a paid plan."""
+        """``POST /messages`` — opens a thread with its initial message."""
         payload = self._body(
             {
                 "email": email,
@@ -169,7 +169,7 @@ class AsyncMessages(AsyncAPIResource):
         subject: str | None = None,
         request_options: RequestOptions | None = None,
     ) -> ThreadWithMessages:
-        """``PATCH /messages/{thread_id}`` — requires a paid plan."""
+        """``PATCH /messages/{thread_id}``"""
         payload = self._body({"status": status, "subject": subject})
         return await self._get_model(
             ThreadWithMessages,
@@ -182,7 +182,7 @@ class AsyncMessages(AsyncAPIResource):
     async def delete(
         self, thread_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /messages/{thread_id}`` — requires a paid plan."""
+        """``DELETE /messages/{thread_id}``"""
         await self._no_content("DELETE", _thread_path(thread_id), options=request_options)
 
     async def add_message(
@@ -194,7 +194,7 @@ class AsyncMessages(AsyncAPIResource):
         locale: Locale | None = None,
         request_options: RequestOptions | None = None,
     ) -> Message:
-        """``POST /messages/{thread_id}/messages`` — appends a reply. Requires a paid plan."""
+        """``POST /messages/{thread_id}/messages`` — appends a reply."""
         payload = self._body({"body": body, "sender": sender, "locale": locale})
         return await self._get_model(
             Message,

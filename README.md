@@ -63,15 +63,20 @@ asyncio.run(main())
 ```
 
 API keys come from **Workspace Settings → API Keys** in the SupDesk console and are
-scoped to a single project. Reads work on every plan; **writes (`POST`/`PATCH`/`DELETE`)
-require a paid plan** and otherwise raise a `ForbiddenError`.
+scoped to a single project. **Reads and writes both work on every plan** — Free
+included. Creating submissions and feedback is metered against your monthly submission
+quota, which raises a `LimitReachedError` at the cap.
+
+Posts created through the API run the same spam assessment as portal submissions, so
+check `moderation_status` on the result — `published`, or `pending` / `spam` when held.
+A held post triggers no notifications until someone clears it in the console.
 
 Read the key from a server-side environment variable — `$SUPDESK_API_KEY`, or any
 `SECRET_*` your platform provides
 
 ## Security
 
-**The API key is a server-side secret.** It is project-scoped, and on a paid plan it can
+**The API key is a server-side secret.** It is project-scoped, and it can
 create, edit and delete submissions, feedback, changelog entries, help center articles,
 message threads, waitlist signups and beta programs — and read every end-user email
 address in your project. It is not a publishable key, and SupDesk has no browser-safe
@@ -151,15 +156,15 @@ Every failure is a subclass of `SupDeskError`, so one `except` covers the lot wh
 class hierarchy still narrows to the specific case.
 
 ```python
-from supdesk import ForbiddenError, LimitReachedError, NotFoundError, SupDeskError
+from supdesk import LimitReachedError, NotFoundError, SupDeskError
 
 try:
     supdesk.articles.create(title="How to export")
-except ForbiddenError:
-    # Valid key, but writes need a paid plan.
-    pass
 except LimitReachedError:
     # Monthly submission quota exhausted.
+    pass
+except NotFoundError:
+    # No such resource in this project.
     pass
 except SupDeskError as error:
     print(error)
@@ -169,7 +174,6 @@ except SupDeskError as error:
 | --------------------- | ------ | ----------------- |
 | `InvalidRequestError` | 400    | `invalid_request` |
 | `UnauthorizedError`   | 401    | `unauthorized`    |
-| `ForbiddenError`      | 403    | `forbidden`       |
 | `NotFoundError`       | 404    | `not_found`       |
 | `RateLimitedError`    | 429    | `rate_limited`    |
 | `LimitReachedError`   | 429    | `limit_reached`   |

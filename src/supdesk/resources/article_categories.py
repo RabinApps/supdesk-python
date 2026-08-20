@@ -44,7 +44,7 @@ class ArticleCategories(APIResource):
         sort_order: int | None = None,
         request_options: RequestOptions | None = None,
     ) -> ArticleCategory:
-        """``POST /article-categories`` — requires a paid plan."""
+        """``POST /article-categories``"""
         payload = self._body({"name": name, "description": description, "sort_order": sort_order})
         return self._get_model(
             ArticleCategory, "POST", "/article-categories", body=payload, options=request_options
@@ -59,7 +59,7 @@ class ArticleCategories(APIResource):
         sort_order: int | None = None,
         request_options: RequestOptions | None = None,
     ) -> ArticleCategory:
-        """``PATCH /article-categories/{id}`` — requires a paid plan."""
+        """``PATCH /article-categories/{id}``"""
         payload = self._body({"name": name, "description": description, "sort_order": sort_order})
         return self._get_model(
             ArticleCategory,
@@ -70,7 +70,7 @@ class ArticleCategories(APIResource):
         )
 
     def delete(self, category_id: str, *, request_options: RequestOptions | None = None) -> None:
-        """``DELETE /article-categories/{id}`` — requires a paid plan."""
+        """``DELETE /article-categories/{id}``"""
         self._no_content("DELETE", _category_path(category_id), options=request_options)
 
 
@@ -106,7 +106,7 @@ class AsyncArticleCategories(AsyncAPIResource):
         sort_order: int | None = None,
         request_options: RequestOptions | None = None,
     ) -> ArticleCategory:
-        """``POST /article-categories`` — requires a paid plan."""
+        """``POST /article-categories``"""
         payload = self._body({"name": name, "description": description, "sort_order": sort_order})
         return await self._get_model(
             ArticleCategory,
@@ -125,7 +125,7 @@ class AsyncArticleCategories(AsyncAPIResource):
         sort_order: int | None = None,
         request_options: RequestOptions | None = None,
     ) -> ArticleCategory:
-        """``PATCH /article-categories/{id}`` — requires a paid plan."""
+        """``PATCH /article-categories/{id}``"""
         payload = self._body({"name": name, "description": description, "sort_order": sort_order})
         return await self._get_model(
             ArticleCategory,
@@ -138,5 +138,5 @@ class AsyncArticleCategories(AsyncAPIResource):
     async def delete(
         self, category_id: str, *, request_options: RequestOptions | None = None
     ) -> None:
-        """``DELETE /article-categories/{id}`` — requires a paid plan."""
+        """``DELETE /article-categories/{id}``"""
         await self._no_content("DELETE", _category_path(category_id), options=request_options)

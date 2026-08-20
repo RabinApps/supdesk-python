@@ -26,6 +26,10 @@ class Submission(Model):
     body: str = ""
     #: One of :data:`~supdesk.types.common.PostStatus`.
     status: str = ""
+    #: Private posts are visible in the console but not on the public board.
+    is_private: bool = False
+    #: One of :data:`~supdesk.types.common.ModerationStatus`.
+    moderation_status: str = ""
     #: ISO 8601 timestamp.
     created_at: str | None = None
 

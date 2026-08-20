@@ -44,6 +44,15 @@ CASES: list[EndpointCase] = [
         None,
     ),
     (
+        "submissions.list by backlog status",
+        lambda c: c.submissions.list(status="backlog"),
+        LIST_RESPONSE,
+        "GET",
+        "/v1/submissions",
+        "status=backlog",
+        None,
+    ),
+    (
         "submissions.get",
         lambda c: c.submissions.get("sub_1"),
         OBJECT_RESPONSE,
@@ -60,6 +69,25 @@ CASES: list[EndpointCase] = [
         "/v1/submissions",
         "",
         {"type": "bug", "title": "Broken", "email": "a@example.com"},
+    ),
+    (
+        "submissions.create with a right-to-left locale",
+        lambda c: c.submissions.create(
+            type="feature",
+            title="\u062a\u0635\u062f\u064a\u0631",
+            email="a@example.com",
+            locale="ar",
+        ),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/submissions",
+        "",
+        {
+            "type": "feature",
+            "title": "\u062a\u0635\u062f\u064a\u0631",
+            "email": "a@example.com",
+            "locale": "ar",
+        },
     ),
     # ── feedback ─────────────────────────────────────────────────────────────
     (
