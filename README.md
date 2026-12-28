@@ -228,6 +228,19 @@ boolean (never raises on a malformed header), `construct_event` throws on mismat
 `compute_webhook_signature` builds fixtures, and `Webhooks(secret)` binds all of them to
 one secret. `payload` accepts `str` or `bytes`.
 
+## Post-quantum TLS
+
+Connections to SupDesk can use hybrid post-quantum key exchange (X25519 with ML-KEM-768) in
+TLS 1.3. There is nothing to configure: it is negotiated when your runtime supports it, and
+older runtimes fall back to classical key exchange and keep working.
+
+It depends on the OpenSSL that your Python was built with, not on the Python version. OpenSSL
+3.5 or later is needed. To check yours:
+
+```bash
+python -c "import ssl; print(ssl.OPENSSL_VERSION)"
+```
+
 ## Examples
 
 Framework-specific, runnable integrations (FastAPI, Django, Flask, plus a
