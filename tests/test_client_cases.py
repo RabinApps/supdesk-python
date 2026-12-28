@@ -9,10 +9,11 @@ from __future__ import annotations
 import dataclasses
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
+import supdesk.types
 from supdesk.errors import SupDeskAPIError, SupDeskSignatureVerificationError
 from supdesk.pagination import AsyncPage, Page
 from supdesk.webhooks import construct_event_from_headers, construct_event_v2_from_headers
@@ -102,3 +103,9 @@ def test_webhook(case: dict[str, Any]) -> None:
     else:
         with pytest.raises(SupDeskSignatureVerificationError):
             construct()
+
+
+@pytest.mark.parametrize("name", CASES["values"])
+def test_values(name: str) -> None:
+    """The ``Literal`` types list exactly the values the API does."""
+    assert set(get_args(getattr(supdesk.types, name))) == set(CASES["values"][name])
