@@ -24,7 +24,7 @@ class ChangelogEntry(Model):
     id: str = ""
     title: str = ""
     body: str | None = ""
-    #: Free-form labels such as ``New``, ``Improved``, ``Fixed``.
+    #: ``new``, ``improved`` or ``fixed``.
     labels: list[str] = field(default_factory=list)
     #: ISO 8601 timestamp, or ``None`` while the entry is a draft.
     published_at: str | None = None
@@ -45,6 +45,7 @@ class ChangelogCreateParams(TypedDict):
     title: str
     #: Markdown.
     body: NotRequired[str]
+    #: ``new``, ``improved`` or ``fixed``, in lowercase. The API drops anything else.
     labels: NotRequired[list[str]]
     #: Semver. Defaults to one patch above your highest version.
     version: NotRequired[str]

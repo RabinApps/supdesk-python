@@ -40,6 +40,11 @@ slot carries breaking changes.
 - `ChangelogLocale`, the 26 languages a changelog entry accepts, `BetaProgramStatus` and
   `BetaTesterStatus`.
 
+### Fixed
+
+- The docs for changelog labels. The API accepts only `new`, `improved` and `fixed`, in
+  lowercase, and silently drops anything else.
+
 ## 0.2.0
 
 ### Removed
