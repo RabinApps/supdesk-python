@@ -112,7 +112,7 @@ supdesk = SupDesk(
 ```
 
 `AsyncSupDesk` takes the same arguments. Every method also accepts a final
-`request_options={"timeout": ..., "headers": ...}` for per-call overrides; `authorization`
+`request_options={"timeout": ..., "headers": ..., "idempotency_key": ...}` for per-call overrides; `authorization`
 cannot be overridden per call. `timeout` is in **seconds** here (the Python idiom) rather
 than the JavaScript client's milliseconds.
 
@@ -120,15 +120,51 @@ than the JavaScript client's milliseconds.
 
 | Accessor             | Methods                                               |
 | -------------------- | ----------------------------------------------------- |
-| `submissions`        | `list` `get` `create`                                 |
-| `feedback`           | `list` `get` `create`                                 |
+| `submissions`        | `list` `get` `create` `update` `delete`               |
+| `feedback`           | `list` `get` `create` `update` `delete`               |
 | `changelog`          | `list` `get` `create` `update` `delete`               |
-| `messages`           | `list` `get` `create` `update` `delete` `add_message` |
+| `messages`           | `list` `get` `create` `update` `delete` `add_message` `claim` `release` `handoff` `list_notes` `add_note` |
 | `waitlist`           | `list` `get` `create` `update` `delete`               |
 | `beta.programs`      | `list` `get` `create` `update` `delete`               |
 | `beta.testers`       | `list` `get` `create` `delete`                        |
 | `articles`           | `list` `search` `get` `create` `update` `delete`      |
 | `article_categories` | `list` `get` `create` `update` `delete`               |
+| `customers`          | `list` `get` `create` `update` `unlink` `delete`      |
+| `events`             | `list`                                                |
+
+`delete` needs a key with the `admin` scope. Deleting a customer also deletes their threads,
+posts and satisfaction ratings.
+
+`None` means "not set" everywhere. To clear a text field, pass `""`; to undo a customer link,
+call `customers.unlink(id)`.
+
+## Working a shared queue
+
+Claims stop two agents picking up the same thread, and `if_match` stops one overwriting the
+other's change.
+
+```python
+from supdesk import ConflictError
+
+for item in supdesk.messages.list(status="open", claimed=False).data:
+    try:
+        thread = supdesk.messages.claim(item.id)
+    except ConflictError:
+        continue  # someone else has it
+    # Raises PreconditionFailedError if the thread changed after the claim.
+    supdesk.messages.update(item.id, priority="high", if_match=thread.updated_at)
+    supdesk.messages.handoff(item.id, note="Needs a refund", to="billing")
+```
+
+To follow changes, store the cursor `events.list()` returns and pass it back:
+
+```python
+page = supdesk.events.list(after=last_seen)
+last_seen = page.pagination.next_cursor  # set even when nothing is new
+```
+
+`messages.list_notes()` also uses a cursor. The first page holds the newest notes; pass
+`next_cursor` as `cursor` until it is `None` to read older ones.
 
 ## Pagination
 
@@ -174,7 +210,10 @@ except SupDeskError as error:
 | --------------------- | ------ | ----------------- |
 | `InvalidRequestError` | 400    | `invalid_request` |
 | `UnauthorizedError`   | 401    | `unauthorized`    |
+| `ForbiddenError`      | 403    | `forbidden`       |
 | `NotFoundError`       | 404    | `not_found`       |
+| `ConflictError`       | 409    | `conflict`        |
+| `PreconditionFailedError` | 412 | `precondition_failed` |
 | `RateLimitedError`    | 429    | `rate_limited`    |
 | `LimitReachedError`   | 429    | `limit_reached`   |
 | `InternalServerError` | 5xx    | `internal_error`  |
@@ -182,22 +221,27 @@ except SupDeskError as error:
 Plus `SupDeskConnectionError`, `SupDeskTimeoutError`, `RequestTooLargeError` (the API
 caps requests at 1 MB, checked before sending), `SupDeskConfigurationError` and
 `SupDeskSignatureVerificationError`. `SupDeskAPIError` carries `status`, `code`,
-`headers`, `body` and `request_id`.
+`headers`, `body`, `request_id` and `details`, which lists every invalid field on a
+validation failure.
+
+`ForbiddenError` means the API key lacks the scope the request needs. A 403 from a proxy or
+WAF has no `forbidden` code and arrives as the base `SupDeskAPIError`.
 
 ## Retries
 
 The client retries with exponential backoff and jitter (500 ms base, 8 s cap), honouring
-`Retry-After` when a proxy supplies one. Two behaviours are worth knowing about:
+`Retry-After` up to 8 seconds. Two behaviours are worth knowing about:
 
 - **`limit_reached` is never retried.** It shares HTTP 429 with `rate_limited`, but a
   monthly quota will not clear inside a backoff window — retrying just burns more of your
   requests-per-minute budget. The two are told apart by `code`, not status.
-- **`POST` is not replayed** on network errors or 5xx by default. SupDesk has no
-  idempotency key, and `submissions.create` / `feedback.create` are metered, so a request
-  that failed _after_ the server accepted it would double-charge your quota and file the
-  end user's ticket twice. A 429 `rate_limited` is still retried on any method, because
-  the server states it did not process the request. Opt in with
-  `retry_unsafe_methods=True`.
+- **`POST` is not replayed** on network errors or 5xx by default.
+  `submissions.create` / `feedback.create` are metered, so a request that failed _after_ the
+  server accepted it would double-charge your quota and file the end user's ticket twice.
+  Pass `request_options={"idempotency_key": ...}` and that call is retried safely: SupDesk
+  returns the original response to a repeat for 24 hours. A 429 `rate_limited` is still retried on any method, because
+  the server states it did not process the request. To replay every `POST` without a
+  key, set `retry_unsafe_methods=True`.
 
 ## Webhooks
 
@@ -222,6 +266,12 @@ def on_webhook(payload: bytes, headers: dict) -> None:
 > - **Flask**: `request.get_data()`
 > - **FastAPI / Starlette**: `await request.body()`
 > - **Django**: `request.body`
+
+The original signature covers only the body, so a captured delivery can be replayed.
+`construct_event_v2_from_headers(payload, headers, secret)` checks the newer
+`X-SupDesk-Signature-V2` instead, which also covers `X-SupDesk-Timestamp`, and rejects
+anything over five minutes old. Drop duplicates by `event.id`, which is the same on every
+retry.
 
 Lower-level helpers: `verify_webhook_signature(payload, signature, secret)` returns a
 boolean (never raises on a malformed header), `construct_event` throws on mismatch,

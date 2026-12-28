@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-from .common import Locale, Model, NotRequired, PaginationParams, TypedDict
+from .common import ChangelogLocale, Model, NotRequired, PaginationParams, TypedDict
 
 __all__ = [
     "ChangelogCreateParams",
@@ -23,7 +23,7 @@ ChangelogStatus = Literal["draft", "scheduled", "published"]
 class ChangelogEntry(Model):
     id: str = ""
     title: str = ""
-    body: str = ""
+    body: str | None = ""
     #: Free-form labels such as ``New``, ``Improved``, ``Fixed``.
     labels: list[str] = field(default_factory=list)
     #: ISO 8601 timestamp, or ``None`` while the entry is a draft.
@@ -34,11 +34,11 @@ class ChangelogEntry(Model):
 
 
 class ChangelogListParams(PaginationParams, total=False):
-    locale: Locale
+    locale: ChangelogLocale
 
 
 class ChangelogGetParams(TypedDict, total=False):
-    locale: Locale
+    locale: ChangelogLocale
 
 
 class ChangelogCreateParams(TypedDict):
@@ -46,12 +46,12 @@ class ChangelogCreateParams(TypedDict):
     #: Markdown.
     body: NotRequired[str]
     labels: NotRequired[list[str]]
-    #: Semver. Defaults to ``1.0.0``.
+    #: Semver. Defaults to one patch above your highest version.
     version: NotRequired[str]
-    #: Defaults to ``draft``.
+    #: Defaults to ``draft``. Publishing emails your changelog subscribers.
     status: NotRequired[ChangelogStatus]
     #: Defaults to ``en``.
-    locale: NotRequired[Locale]
+    locale: NotRequired[ChangelogLocale]
 
 
 class ChangelogUpdateParams(TypedDict, total=False):
@@ -60,4 +60,4 @@ class ChangelogUpdateParams(TypedDict, total=False):
     labels: list[str]
     version: str
     status: ChangelogStatus
-    locale: Locale
+    locale: ChangelogLocale

@@ -14,6 +14,8 @@ from .beta import (
     BetaTesters,
 )
 from .changelog import AsyncChangelog, Changelog
+from .customers import AsyncCustomers, Customers
+from .events import AsyncEvents, Events
 from .feedback import AsyncFeedbackResource, FeedbackResource
 from .messages import AsyncMessages, Messages
 from .submissions import AsyncSubmissions, Submissions
@@ -30,6 +32,8 @@ __all__ = [
     "AsyncBetaPrograms",
     "AsyncBetaTesters",
     "AsyncChangelog",
+    "AsyncCustomers",
+    "AsyncEvents",
     "AsyncFeedbackResource",
     "AsyncMessages",
     "AsyncSubmissions",
@@ -38,6 +42,8 @@ __all__ = [
     "BetaPrograms",
     "BetaTesters",
     "Changelog",
+    "Customers",
+    "Events",
     "FeedbackResource",
     "Messages",
     "RequestOptions",

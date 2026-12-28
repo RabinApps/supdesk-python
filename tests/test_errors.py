@@ -6,10 +6,13 @@ import pytest
 
 from supdesk.errors import (
     SUPDESK_ERROR_CODES,
+    ConflictError,
+    ForbiddenError,
     InternalServerError,
     InvalidRequestError,
     LimitReachedError,
     NotFoundError,
+    PreconditionFailedError,
     RateLimitedError,
     SupDeskAPIError,
     UnauthorizedError,
@@ -19,7 +22,10 @@ from supdesk.errors import (
 CODE_TO_CLASS = {
     "invalid_request": InvalidRequestError,
     "unauthorized": UnauthorizedError,
+    "forbidden": ForbiddenError,
     "not_found": NotFoundError,
+    "conflict": ConflictError,
+    "precondition_failed": PreconditionFailedError,
     "rate_limited": RateLimitedError,
     "limit_reached": LimitReachedError,
     "internal_error": InternalServerError,
@@ -42,7 +48,10 @@ def _status_for(code: str) -> int:
     return {
         "invalid_request": 400,
         "unauthorized": 401,
+        "forbidden": 403,
         "not_found": 404,
+        "conflict": 409,
+        "precondition_failed": 412,
         "rate_limited": 429,
         "limit_reached": 429,
         "internal_error": 500,
@@ -85,9 +94,9 @@ def test_undocumented_429_maps_to_rate_limited() -> None:
     assert type(error) is RateLimitedError
 
 
-def test_403_falls_back_to_base_error() -> None:
-    # SupDesk no longer documents a 403 code, so one from a proxy or a WAF must
-    # surface intact rather than being re-pointed at some other subclass.
+def test_403_without_the_code_falls_back_to_base_error() -> None:
+    # Only the `forbidden` code means a missing scope, so a 403 from a proxy or
+    # a WAF must surface intact rather than claim the key is under-scoped.
     error = create_api_error(
         status=403,
         code="",

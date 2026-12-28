@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
-from ..types.common import Locale, PostStatus
+from ..types.common import DeviceParams, Locale, PostStatus
 from ..types.feedback import Feedback
 from ._base import APIResource, AsyncAPIResource, RequestOptions
 
@@ -43,6 +43,7 @@ class FeedbackResource(APIResource):
         body: str | None = None,
         name: str | None = None,
         locale: Locale | None = None,
+        device: DeviceParams | None = None,
         request_options: RequestOptions | None = None,
     ) -> Feedback:
         """``POST /feedback``
@@ -50,9 +51,47 @@ class FeedbackResource(APIResource):
         Metered against the same monthly quota as ``submissions.create``.
         """
         payload = self._body(
-            {"title": title, "email": email, "body": body, "name": name, "locale": locale}
+            {
+                "title": title,
+                "email": email,
+                "body": body,
+                "name": name,
+                "locale": locale,
+                "device": device,
+            }
         )
         return self._get_model(Feedback, "POST", "/feedback", body=payload, options=request_options)
+
+    def update(
+        self,
+        feedback_id: str,
+        *,
+        status: PostStatus | None = None,
+        title: str | None = None,
+        body: str | None = None,
+        is_private: bool | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> Feedback:
+        """``PATCH /feedback/{id}`` — send at least one field. ``body=""`` clears it."""
+        payload = self._body(
+            {"status": status, "title": title, "body": body, "is_private": is_private}
+        )
+        return self._get_model(
+            Feedback,
+            "PATCH",
+            f"/feedback/{encode_path_segment(feedback_id)}",
+            body=payload,
+            options=request_options,
+        )
+
+    def delete(self, feedback_id: str, *, request_options: RequestOptions | None = None) -> None:
+        """``DELETE /feedback/{id}`` — permanent, with its votes and comments.
+
+        Needs a key with the ``admin`` scope.
+        """
+        self._no_content(
+            "DELETE", f"/feedback/{encode_path_segment(feedback_id)}", options=request_options
+        )
 
 
 class AsyncFeedbackResource(AsyncAPIResource):
@@ -89,12 +128,53 @@ class AsyncFeedbackResource(AsyncAPIResource):
         body: str | None = None,
         name: str | None = None,
         locale: Locale | None = None,
+        device: DeviceParams | None = None,
         request_options: RequestOptions | None = None,
     ) -> Feedback:
         """``POST /feedback`` — counts against the monthly submission quota."""
         payload = self._body(
-            {"title": title, "email": email, "body": body, "name": name, "locale": locale}
+            {
+                "title": title,
+                "email": email,
+                "body": body,
+                "name": name,
+                "locale": locale,
+                "device": device,
+            }
         )
         return await self._get_model(
             Feedback, "POST", "/feedback", body=payload, options=request_options
+        )
+
+    async def update(
+        self,
+        feedback_id: str,
+        *,
+        status: PostStatus | None = None,
+        title: str | None = None,
+        body: str | None = None,
+        is_private: bool | None = None,
+        request_options: RequestOptions | None = None,
+    ) -> Feedback:
+        """``PATCH /feedback/{id}`` — send at least one field. ``body=""`` clears it."""
+        payload = self._body(
+            {"status": status, "title": title, "body": body, "is_private": is_private}
+        )
+        return await self._get_model(
+            Feedback,
+            "PATCH",
+            f"/feedback/{encode_path_segment(feedback_id)}",
+            body=payload,
+            options=request_options,
+        )
+
+    async def delete(
+        self, feedback_id: str, *, request_options: RequestOptions | None = None
+    ) -> None:
+        """``DELETE /feedback/{id}`` — permanent, with its votes and comments.
+
+        Needs a key with the ``admin`` scope.
+        """
+        await self._no_content(
+            "DELETE", f"/feedback/{encode_path_segment(feedback_id)}", options=request_options
         )

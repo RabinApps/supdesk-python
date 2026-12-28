@@ -73,6 +73,8 @@ exclude = ["/examples"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+# Left unset, pytest-asyncio warns, and the filter below makes that fatal.
+asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["error"]
 pythonpath = ["."]
 

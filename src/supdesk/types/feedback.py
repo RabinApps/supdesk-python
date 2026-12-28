@@ -4,7 +4,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .common import Locale, Model, NotRequired, PaginationParams, PostStatus, TypedDict
+from .common import (
+    DeviceContext,
+    DeviceParams,
+    Locale,
+    Model,
+    NotRequired,
+    PaginationParams,
+    PostStatus,
+    TypedDict,
+)
 
 __all__ = ["Feedback", "FeedbackCreateParams", "FeedbackListParams"]
 
@@ -14,7 +23,7 @@ class Feedback(Model):
     id: str = ""
     type: str = ""
     title: str = ""
-    body: str = ""
+    body: str | None = ""
     #: One of :data:`~supdesk.types.common.PostStatus`.
     status: str = ""
     #: Private posts are visible in the console but not on the public board.
@@ -23,6 +32,8 @@ class Feedback(Model):
     moderation_status: str = ""
     #: ISO 8601 timestamp.
     created_at: str | None = None
+    #: What you sent as ``device``, then what the User-Agent revealed.
+    device_context: DeviceContext | None = None
 
 
 class FeedbackListParams(PaginationParams, total=False):
@@ -36,3 +47,4 @@ class FeedbackCreateParams(TypedDict):
     body: NotRequired[str]
     name: NotRequired[str]
     locale: NotRequired[Locale]
+    device: NotRequired[DeviceParams]

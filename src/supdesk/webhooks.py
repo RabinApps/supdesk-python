@@ -29,6 +29,7 @@ import hashlib
 import hmac
 import json
 import re
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal, Union
@@ -36,18 +37,34 @@ from typing import Any, Literal, Union
 from .errors import SupDeskSignatureVerificationError
 
 __all__ = [
+    "DEFAULT_WEBHOOK_TOLERANCE",
+    "SUPDESK_EVENT_ID_HEADER",
     "SUPDESK_SIGNATURE_HEADER",
+    "SUPDESK_SIGNATURE_V2_HEADER",
+    "SUPDESK_TIMESTAMP_HEADER",
     "WebhookEvent",
     "WebhookEventType",
     "Webhooks",
     "compute_webhook_signature",
     "construct_event",
     "construct_event_from_headers",
+    "construct_event_v2",
+    "construct_event_v2_from_headers",
     "verify_webhook_signature",
+    "verify_webhook_signature_v2",
 ]
 
 #: The header SupDesk signs every webhook delivery with.
 SUPDESK_SIGNATURE_HEADER = "X-SupDesk-Signature"
+#: Signs the delivery timestamp as well as the body.
+SUPDESK_SIGNATURE_V2_HEADER = "X-SupDesk-Signature-V2"
+#: Unix seconds at which the delivery was sent.
+SUPDESK_TIMESTAMP_HEADER = "X-SupDesk-Timestamp"
+#: Same value as :attr:`WebhookEvent.id`.
+SUPDESK_EVENT_ID_HEADER = "X-SupDesk-Event-Id"
+
+#: Seconds a V2 delivery stays valid.
+DEFAULT_WEBHOOK_TOLERANCE = 300
 
 #: Every event type SupDesk documents.
 WebhookEventType = Literal[
@@ -55,6 +72,7 @@ WebhookEventType = Literal[
     "post.updated",
     "post.deleted",
     "post.status_changed",
+    "post.merged",
     "comment.created",
     "comment.updated",
     "comment.deleted",
@@ -110,6 +128,10 @@ def construct_event(
             "unchanged? Re-serialized JSON never verifies."
         )
 
+    return _parse_event(payload)
+
+
+def _parse_event(payload: Payload) -> WebhookEvent:
     try:
         parsed = json.loads(payload if isinstance(payload, bytes) else payload or b"")
     except (ValueError, TypeError) as error:
@@ -139,6 +161,68 @@ def construct_event_from_headers(
     return construct_event(payload, signature, secret)
 
 
+def verify_webhook_signature_v2(
+    payload: Payload,
+    signature: str,
+    timestamp: str,
+    secret: str,
+    *,
+    tolerance: float = DEFAULT_WEBHOOK_TOLERANCE,
+) -> bool:
+    """Verify a V2 signature, which also covers the delivery timestamp.
+
+    Prefer this over :func:`verify_webhook_signature`: the original signature
+    covers only the body, so a captured delivery stays valid forever. Returns
+    ``False`` for a bad signature or a timestamp more than ``tolerance`` seconds
+    from now.
+    """
+    if re.fullmatch(r"[0-9]{1,15}", timestamp) is None:
+        return False
+    if abs(time.time() - int(timestamp)) > tolerance:
+        return False
+
+    body = payload if isinstance(payload, bytes) else payload.encode("utf-8")
+    return verify_webhook_signature(f"{timestamp}.".encode() + body, signature, secret)
+
+
+def construct_event_v2(
+    payload: Payload,
+    signature: str,
+    timestamp: str,
+    secret: str,
+    *,
+    tolerance: float = DEFAULT_WEBHOOK_TOLERANCE,
+) -> WebhookEvent:
+    """Verify a V2 signature and parse the event, or raise.
+
+    :raises SupDeskSignatureVerificationError: signature mismatch, a delivery
+        that is too old, or a verified body that is not a webhook event.
+    """
+    if not verify_webhook_signature_v2(payload, signature, timestamp, secret, tolerance=tolerance):
+        raise SupDeskSignatureVerificationError(
+            "Webhook V2 signature does not match the payload and timestamp, or the delivery "
+            "is too old. Was the raw request body passed unchanged?"
+        )
+    return _parse_event(payload)
+
+
+def construct_event_v2_from_headers(
+    payload: Payload,
+    headers: Mapping[str, str],
+    secret: str,
+    *,
+    tolerance: float = DEFAULT_WEBHOOK_TOLERANCE,
+) -> WebhookEvent:
+    """Read the V2 headers case-insensitively and construct the event."""
+    signature = _header(headers, SUPDESK_SIGNATURE_V2_HEADER)
+    timestamp = _header(headers, SUPDESK_TIMESTAMP_HEADER)
+    if signature is None or timestamp is None:
+        raise SupDeskSignatureVerificationError(
+            "Missing X-SupDesk-Signature-V2 or X-SupDesk-Timestamp header on the webhook request."
+        )
+    return construct_event_v2(payload, signature, timestamp, secret, tolerance=tolerance)
+
+
 class Webhooks:
     """Bound helpers for callers who handle signatures in more than one place.
 
@@ -164,6 +248,15 @@ class Webhooks:
     def construct_from_headers(self, payload: Payload, headers: Mapping[str, str]) -> WebhookEvent:
         return construct_event_from_headers(payload, headers, self.secret)
 
+    def construct_v2_from_headers(
+        self,
+        payload: Payload,
+        headers: Mapping[str, str],
+        *,
+        tolerance: float = DEFAULT_WEBHOOK_TOLERANCE,
+    ) -> WebhookEvent:
+        return construct_event_v2_from_headers(payload, headers, self.secret, tolerance=tolerance)
+
 
 @dataclass(frozen=True)
 class WebhookEvent:
@@ -176,6 +269,8 @@ class WebhookEvent:
     project_id: str = ""
     #: The resource that changed — the untouched object SupDesk sent.
     data: dict[str, Any] = field(default_factory=dict)
+    #: The same on every retry of a delivery, so use it to drop duplicates.
+    id: str = ""
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> WebhookEvent:
@@ -185,6 +280,7 @@ class WebhookEvent:
             timestamp=payload.get("timestamp"),
             project_id=payload.get("project_id", ""),
             data=dict(raw_data) if isinstance(raw_data, dict) else {},
+            id=payload.get("id", ""),
         )
 
 

@@ -447,6 +447,255 @@ CASES: list[EndpointCase] = [
         "",
         None,
     ),
+    # ── added in 0.3.0 ───────────────────────────────────────────────────────
+    (
+        "submissions.update",
+        lambda c: c.submissions.update("sub_1", status="done", is_private=False, body=""),
+        OBJECT_RESPONSE,
+        "PATCH",
+        "/v1/submissions/sub_1",
+        "",
+        {"status": "done", "is_private": False, "body": ""},
+    ),
+    (
+        "submissions.delete",
+        lambda c: c.submissions.delete("sub_1"),
+        NO_CONTENT,
+        "DELETE",
+        "/v1/submissions/sub_1",
+        "",
+        None,
+    ),
+    (
+        "feedback.update",
+        lambda c: c.feedback.update("fb_1", status="done", is_private=False, body=""),
+        OBJECT_RESPONSE,
+        "PATCH",
+        "/v1/feedback/fb_1",
+        "",
+        {"status": "done", "is_private": False, "body": ""},
+    ),
+    (
+        "feedback.delete",
+        lambda c: c.feedback.delete("fb_1"),
+        NO_CONTENT,
+        "DELETE",
+        "/v1/feedback/fb_1",
+        "",
+        None,
+    ),
+    (
+        "submissions.create with a device",
+        lambda c: c.submissions.create(
+            type="bug", title="T", email="a@example.com", device={"os": "iOS"}
+        ),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/submissions",
+        "",
+        {"type": "bug", "title": "T", "email": "a@example.com", "device": {"os": "iOS"}},
+    ),
+    (
+        "feedback.create with a device",
+        lambda c: c.feedback.create(title="T", email="a@example.com", device={"appVersion": "2.0"}),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/feedback",
+        "",
+        {"title": "T", "email": "a@example.com", "device": {"appVersion": "2.0"}},
+    ),
+    (
+        "changelog.create in a changelog-only locale",
+        lambda c: c.changelog.create(title="v2", locale="pt"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/changelog",
+        "",
+        {"title": "v2", "locale": "pt"},
+    ),
+    (
+        "messages.list with queue filters",
+        lambda c: c.messages.list(
+            priority="high",
+            claimed=False,
+            external_id="crm-42",
+            updated_after="2026-07-01T00:00:00Z",
+            sort="updated_at",
+            order="asc",
+        ),
+        LIST_RESPONSE,
+        "GET",
+        "/v1/messages",
+        "priority=high&claimed=false&external_id=crm-42&updated_after=2026-07-01T00%3A00%3A00Z&sort=updated_at&order=asc",
+        None,
+    ),
+    (
+        "messages.create for a customer",
+        lambda c: c.messages.create(
+            email="a@example.com",
+            body="Help",
+            sender="end_user",
+            priority="urgent",
+            external_id="crm-42",
+            notify=False,
+        ),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages",
+        "",
+        {
+            "email": "a@example.com",
+            "body": "Help",
+            "sender": "end_user",
+            "priority": "urgent",
+            "external_id": "crm-42",
+            "notify": False,
+        },
+    ),
+    (
+        "messages.update to wont_fix",
+        lambda c: c.messages.update("thr_1", status="wont_fix", priority="low"),
+        OBJECT_RESPONSE,
+        "PATCH",
+        "/v1/messages/thr_1",
+        "",
+        {"status": "wont_fix", "priority": "low"},
+    ),
+    (
+        "messages.add_message without notifying",
+        lambda c: c.messages.add_message("thr_1", body="On it", notify=False),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/messages",
+        "",
+        {"body": "On it", "notify": False},
+    ),
+    (
+        "messages.claim",
+        lambda c: c.messages.claim("thr_1"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/claim",
+        "",
+        {},
+    ),
+    (
+        "messages.claim by force",
+        lambda c: c.messages.claim("thr_1", force=True),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/claim",
+        "",
+        {"force": True},
+    ),
+    (
+        "messages.release",
+        lambda c: c.messages.release("thr_1"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/release",
+        "",
+        {},
+    ),
+    (
+        "messages.release by force",
+        lambda c: c.messages.release("thr_1", force=True),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/release",
+        "",
+        {"force": True},
+    ),
+    (
+        "messages.handoff",
+        lambda c: c.messages.handoff("thr_1", note="Charged twice", to="billing"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/handoff",
+        "",
+        {"note": "Charged twice", "to": "billing"},
+    ),
+    (
+        "messages.list_notes",
+        lambda c: c.messages.list_notes("thr_1", limit=200, cursor="abc"),
+        LIST_RESPONSE,
+        "GET",
+        "/v1/messages/thr_1/notes",
+        "limit=200&cursor=abc",
+        None,
+    ),
+    (
+        "messages.add_note",
+        lambda c: c.messages.add_note("thr_1", body="Checked logs"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/messages/thr_1/notes",
+        "",
+        {"body": "Checked logs"},
+    ),
+    (
+        "customers.list",
+        lambda c: c.customers.list(q="jamie", limit=5),
+        LIST_RESPONSE,
+        "GET",
+        "/v1/customers",
+        "q=jamie&limit=5",
+        None,
+    ),
+    (
+        "customers.get",
+        lambda c: c.customers.get("cus_1"),
+        OBJECT_RESPONSE,
+        "GET",
+        "/v1/customers/cus_1",
+        "",
+        None,
+    ),
+    (
+        "customers.create",
+        lambda c: c.customers.create(email="a@example.com", name="Jamie"),
+        OBJECT_RESPONSE,
+        "POST",
+        "/v1/customers",
+        "",
+        {"email": "a@example.com", "name": "Jamie"},
+    ),
+    (
+        "customers.update",
+        lambda c: c.customers.update("cus_1", primary_customer_id="cus_2"),
+        OBJECT_RESPONSE,
+        "PATCH",
+        "/v1/customers/cus_1",
+        "",
+        {"primary_customer_id": "cus_2"},
+    ),
+    (
+        "customers.unlink",
+        lambda c: c.customers.unlink("cus_1"),
+        OBJECT_RESPONSE,
+        "PATCH",
+        "/v1/customers/cus_1",
+        "",
+        {"primary_customer_id": None},
+    ),
+    (
+        "customers.delete",
+        lambda c: c.customers.delete("cus_1"),
+        NO_CONTENT,
+        "DELETE",
+        "/v1/customers/cus_1",
+        "",
+        None,
+    ),
+    (
+        "events.list",
+        lambda c: c.events.list(after=1280, type="thread.reopened", limit=100),
+        LIST_RESPONSE,
+        "GET",
+        "/v1/events",
+        "after=1280&type=thread.reopened&limit=100",
+        None,
+    ),
 ]
 
 
@@ -485,6 +734,8 @@ def test_every_public_method_is_covered() -> None:
         "beta.testers": client.beta.testers,
         "articles": client.articles,
         "article_categories": client.article_categories,
+        "customers": client.customers,
+        "events": client.events,
     }
 
     expected = set()
@@ -551,3 +802,67 @@ def test_none_params_are_dropped_from_wire(make_harness) -> None:
     h = make_harness(entries=[{"json": page_of([{"id": "x_1"}])}])
     h.run(lambda: h.client.submissions.list(status=None, limit=None))
     assert h.calls[0].url.query == b""
+
+
+def test_notes_and_events_keep_the_cursor_outside_data(make_harness) -> None:
+    h = make_harness(
+        entries=[
+            {"json": {"data": [{"id": "n_1", "body": "hi"}], "next_cursor": "older"}},
+            {
+                "json": {
+                    "data": [{"id": 7, "type": "post.updated"}],
+                    "pagination": {"limit": 25, "has_more": True, "next_cursor": 7},
+                }
+            },
+        ]
+    )
+    notes = h.run(lambda: h.client.messages.list_notes("thr_1"))
+    assert (notes.data[0].body, notes.next_cursor) == ("hi", "older")
+
+    events = h.run(lambda: h.client.events.list())
+    assert (events.data[0].id, events.data[0].type) == (7, "post.updated")
+    assert events.pagination.next_cursor == 7
+    assert events.pagination.has_more is True
+
+
+def test_nested_models_are_parsed(make_harness) -> None:
+    h = make_harness(
+        entries=[
+            {"json": {"data": {"thread": {"id": "thr_1"}, "note": {"id": "n_1"}}}},
+            {"json": {"data": {"id": "cus_1", "linked_customers": [{"id": "cus_2"}]}}},
+        ]
+    )
+    handoff = h.run(lambda: h.client.messages.handoff("thr_1", note="x"))
+    assert (handoff.thread.id, handoff.note.id) == ("thr_1", "n_1")
+
+    customer = h.run(lambda: h.client.customers.get("cus_1"))
+    assert customer.linked_customers[0].id == "cus_2"
+
+
+def test_if_match_is_sent_alongside_other_headers(make_harness) -> None:
+    h = make_harness(entries=[{"json": {"data": {}}}])
+    options = {"headers": {"x-trace": "abc"}}
+    h.run(
+        lambda: h.client.messages.update(
+            "thr_1",
+            status="closed",
+            if_match="2026-03-01T10:00:00.123456+00:00",
+            request_options=options,
+        )
+    )
+    assert h.calls[0].headers["if-match"] == "2026-03-01T10:00:00.123456+00:00"
+    assert h.calls[0].headers["x-trace"] == "abc"
+    assert options == {"headers": {"x-trace": "abc"}}
+
+
+def test_idempotency_key_is_sent_and_makes_a_post_retryable(make_harness, monkeypatch) -> None:
+    monkeypatch.setattr("supdesk._http.backoff_delay", lambda **_: 0)
+    h = make_harness(entries=[{"status": 503}, {"json": {"data": {"id": "thr_1"}}}])
+    thread = h.run(
+        lambda: h.client.messages.create(
+            email="a@example.com", request_options={"idempotency_key": "job-1"}
+        )
+    )
+    assert thread.id == "thr_1"
+    assert [call.headers["idempotency-key"] for call in h.calls] == ["job-1", "job-1"]
+    assert h.calls[0].content == h.calls[1].content
