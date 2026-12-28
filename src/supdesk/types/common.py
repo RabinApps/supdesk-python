@@ -12,17 +12,52 @@ else:  # pragma: no cover - exercised on 3.9/3.10 in CI
     from typing_extensions import NotRequired, TypedDict
 
 __all__ = [
+    "ChangelogLocale",
+    "DeviceContext",
+    "DeviceParams",
     "Locale",
     "Model",
     "ModerationStatus",
     "NotRequired",
     "PaginationParams",
     "PostStatus",
+    "PostUpdateParams",
     "TypedDict",
 ]
 
 #: Locales SupDesk accepts for end-user notification emails and content.
 Locale = Literal["en", "ar", "de", "es", "fr", "he", "hi", "it", "ja", "ru", "zh"]
+
+#: Languages a changelog entry can be written in. Wider than :data:`Locale`, which
+#: covers the languages SupDesk sends notification emails in.
+ChangelogLocale = Literal[
+    "en",
+    "ar",
+    "cs",
+    "da",
+    "de",
+    "es",
+    "fi",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "no",
+    "pl",
+    "pt",
+    "ru",
+    "sv",
+    "th",
+    "tr",
+    "uk",
+    "vi",
+    "zh",
+    "zh-TW",
+]
 
 #: Shared workflow status across submissions and feedback.
 PostStatus = Literal["backlog", "open", "planned", "in_progress", "done"]
@@ -62,6 +97,40 @@ class Model:
         instance = cls(**{key: value for key, value in data.items() if key in names})
         object.__setattr__(instance, "raw", dict(data))
         return instance
+
+
+class DeviceParams(TypedDict, total=False):
+    """Device details of the end user a post is about. Up to 64 characters each."""
+
+    os: str
+    osVersion: str
+    model: str
+    browser: str
+    appVersion: str
+
+
+class DeviceContext(TypedDict, total=False):
+    """Device details stored with a post, in the API's own spelling."""
+
+    #: ``web`` or ``api``.
+    source: str
+    os: str | None
+    osVersion: str | None
+    model: str | None
+    browser: str | None
+    appVersion: str | None
+
+
+class PostUpdateParams(TypedDict, total=False):
+    """Fields a submission or feedback post can change. Send at least one."""
+
+    status: PostStatus
+    #: Max 200 characters.
+    title: str
+    #: ``""`` clears it.
+    body: str
+    #: Hides the post from your public portal.
+    is_private: bool
 
 
 class PaginationParams(TypedDict, total=False):

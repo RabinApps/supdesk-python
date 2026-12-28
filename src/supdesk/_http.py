@@ -26,6 +26,7 @@ from ._retry import (
 )
 from ._version import __version__
 from .errors import (
+    ErrorDetail,
     RequestTooLargeError,
     SupDeskAPIError,
     SupDeskConnectionError,
@@ -47,8 +48,8 @@ __all__ = [
 
 DEFAULT_BASE_URL = "https://api.supdesk.app/v1"
 DEFAULT_TIMEOUT = 30.0
-#: SupDesk documents a 1 MB maximum request size.
-MAX_REQUEST_BYTES = 1_048_576
+#: SupDesk's 1 MB maximum request size: decimal, not 1 MiB.
+MAX_REQUEST_BYTES = 1_000_000
 
 USER_AGENT = f"supdesk-python/{__version__}"
 
@@ -65,6 +66,7 @@ def build_headers(
     api_key: str,
     default_headers: Mapping[str, str],
     per_call_headers: Mapping[str, str] | None = None,
+    idempotency_key: str | None = None,
     has_body: bool = False,
 ) -> dict[str, str]:
     """Assemble request headers.
@@ -82,6 +84,9 @@ def build_headers(
 
     if per_call_headers:
         headers.update({key.lower(): value for key, value in per_call_headers.items()})
+
+    if idempotency_key is not None:
+        headers["idempotency-key"] = idempotency_key
 
     if has_body:
         headers["content-type"] = "application/json"
@@ -138,6 +143,7 @@ def parse_response(status: int, headers: Mapping[str, str], text: str) -> Any:
         message=message,
         headers=headers,
         body=parsed if parsed is not None else text,
+        details=envelope[2] if envelope else (),
     )
 
 
@@ -148,7 +154,7 @@ def _safe_json(text: str) -> Any:
         return None
 
 
-def _error_envelope(body: Any) -> tuple[str, str] | None:
+def _error_envelope(body: Any) -> tuple[str, str, list[ErrorDetail]] | None:
     if not isinstance(body, dict):
         return None
 
@@ -158,10 +164,18 @@ def _error_envelope(body: Any) -> tuple[str, str] | None:
 
     code = error.get("code")
     message = error.get("message")
+    details = error.get("details")
 
     return (
         code if isinstance(code, str) else "",
         message if isinstance(message, str) else "",
+        [
+            ErrorDetail(field=item["field"], message=item["message"])
+            for item in (details if isinstance(details, list) else [])
+            if isinstance(item, dict)
+            and isinstance(item.get("field"), str)
+            and isinstance(item.get("message"), str)
+        ],
     )
 
 
@@ -218,6 +232,7 @@ class _BaseHttpClient:
         query: QueryParams | None,
         body: Any,
         headers: Mapping[str, str] | None,
+        idempotency_key: str | None,
     ) -> tuple[str, bytes | None, dict[str, str]]:
         url = join_url(self.base_url, path) + build_query(query)
         content = None if body is None else serialize_body(body)
@@ -225,6 +240,7 @@ class _BaseHttpClient:
             api_key=self.api_key,
             default_headers=self.default_headers,
             per_call_headers=headers,
+            idempotency_key=idempotency_key,
             has_body=content is not None,
         )
         return url, content, request_headers
@@ -259,8 +275,14 @@ class HttpClient(_BaseHttpClient):
         body: Any = None,
         headers: Mapping[str, str] | None = None,
         timeout: Any = UNSET,
+        idempotency_key: str | None = None,
     ) -> Any:
-        url, content, request_headers = self._prepare(method, path, query, body, headers)
+        url, content, request_headers = self._prepare(
+            method, path, query, body, headers, idempotency_key
+        )
+        # With a key the server replays the first response instead of repeating
+        # the write, so the POST is safe to send again.
+        retry_unsafe_methods = self.retry_unsafe_methods or idempotency_key is not None
         effective_timeout = self.timeout if isinstance(timeout, _Unset) else timeout
         attempt = 0
 
@@ -273,7 +295,7 @@ class HttpClient(_BaseHttpClient):
                     method=method,
                     attempt=attempt,
                     max_retries=self.max_retries,
-                    retry_unsafe_methods=self.retry_unsafe_methods,
+                    retry_unsafe_methods=retry_unsafe_methods,
                 ):
                     raise
 
@@ -343,8 +365,14 @@ class AsyncHttpClient(_BaseHttpClient):
         body: Any = None,
         headers: Mapping[str, str] | None = None,
         timeout: Any = UNSET,
+        idempotency_key: str | None = None,
     ) -> Any:
-        url, content, request_headers = self._prepare(method, path, query, body, headers)
+        url, content, request_headers = self._prepare(
+            method, path, query, body, headers, idempotency_key
+        )
+        # With a key the server replays the first response instead of repeating
+        # the write, so the POST is safe to send again.
+        retry_unsafe_methods = self.retry_unsafe_methods or idempotency_key is not None
         effective_timeout = self.timeout if isinstance(timeout, _Unset) else timeout
         attempt = 0
 
@@ -357,7 +385,7 @@ class AsyncHttpClient(_BaseHttpClient):
                     method=method,
                     attempt=attempt,
                     max_retries=self.max_retries,
-                    retry_unsafe_methods=self.retry_unsafe_methods,
+                    retry_unsafe_methods=retry_unsafe_methods,
                 ):
                     raise
 

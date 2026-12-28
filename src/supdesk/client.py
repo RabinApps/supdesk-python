@@ -29,12 +29,16 @@ from .resources import (
     AsyncArticles,
     AsyncBeta,
     AsyncChangelog,
+    AsyncCustomers,
+    AsyncEvents,
     AsyncFeedbackResource,
     AsyncMessages,
     AsyncSubmissions,
     AsyncWaitlist,
     Beta,
     Changelog,
+    Customers,
+    Events,
     FeedbackResource,
     Messages,
     Submissions,
@@ -102,6 +106,8 @@ class SupDesk:
         self.article_categories = ArticleCategories(transport)
         self.beta = Beta(transport)
         self.changelog = Changelog(transport)
+        self.customers = Customers(transport)
+        self.events = Events(transport)
         self.feedback = FeedbackResource(transport)
         self.messages = Messages(transport)
         self.submissions = Submissions(transport)
@@ -164,6 +170,8 @@ class AsyncSupDesk:
         self.article_categories = AsyncArticleCategories(transport)
         self.beta = AsyncBeta(transport)
         self.changelog = AsyncChangelog(transport)
+        self.customers = AsyncCustomers(transport)
+        self.events = AsyncEvents(transport)
         self.feedback = AsyncFeedbackResource(transport)
         self.messages = AsyncMessages(transport)
         self.submissions = AsyncSubmissions(transport)

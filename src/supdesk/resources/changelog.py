@@ -7,7 +7,7 @@ import builtins
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
 from ..types.changelog import ChangelogEntry, ChangelogStatus
-from ..types.common import Locale
+from ..types.common import ChangelogLocale
 from ._base import APIResource, AsyncAPIResource, RequestOptions
 
 __all__ = ["AsyncChangelog", "Changelog"]
@@ -19,7 +19,7 @@ class Changelog(APIResource):
     def list(
         self,
         *,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,
@@ -32,7 +32,7 @@ class Changelog(APIResource):
         self,
         entry_id: str,
         *,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``GET /changelog/{id}``"""
@@ -52,7 +52,7 @@ class Changelog(APIResource):
         labels: builtins.list[str] | None = None,
         version: str | None = None,
         status: ChangelogStatus | None = None,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``POST /changelog``"""
@@ -79,7 +79,7 @@ class Changelog(APIResource):
         labels: builtins.list[str] | None = None,
         version: str | None = None,
         status: ChangelogStatus | None = None,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``PATCH /changelog/{id}``"""
@@ -116,7 +116,7 @@ class AsyncChangelog(AsyncAPIResource):
     async def list(
         self,
         *,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,
@@ -129,7 +129,7 @@ class AsyncChangelog(AsyncAPIResource):
         self,
         entry_id: str,
         *,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``GET /changelog/{id}``"""
@@ -149,7 +149,7 @@ class AsyncChangelog(AsyncAPIResource):
         labels: builtins.list[str] | None = None,
         version: str | None = None,
         status: ChangelogStatus | None = None,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``POST /changelog``"""
@@ -176,7 +176,7 @@ class AsyncChangelog(AsyncAPIResource):
         labels: builtins.list[str] | None = None,
         version: str | None = None,
         status: ChangelogStatus | None = None,
-        locale: Locale | None = None,
+        locale: ChangelogLocale | None = None,
         request_options: RequestOptions | None = None,
     ) -> ChangelogEntry:
         """``PATCH /changelog/{id}``"""

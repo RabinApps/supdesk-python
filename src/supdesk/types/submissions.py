@@ -5,7 +5,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from .common import Locale, Model, NotRequired, PaginationParams, PostStatus, TypedDict
+from .common import (
+    DeviceContext,
+    DeviceParams,
+    Locale,
+    Model,
+    NotRequired,
+    PaginationParams,
+    PostStatus,
+    TypedDict,
+)
 
 __all__ = [
     "Submission",
@@ -23,7 +32,7 @@ class Submission(Model):
     #: ``bug`` or ``feature``, but typed loosely — see :class:`Model`.
     type: str = ""
     title: str = ""
-    body: str = ""
+    body: str | None = ""
     #: One of :data:`~supdesk.types.common.PostStatus`.
     status: str = ""
     #: Private posts are visible in the console but not on the public board.
@@ -32,6 +41,8 @@ class Submission(Model):
     moderation_status: str = ""
     #: ISO 8601 timestamp.
     created_at: str | None = None
+    #: What you sent as ``device``, then what the User-Agent revealed.
+    device_context: DeviceContext | None = None
 
 
 class SubmissionListParams(PaginationParams, total=False):
@@ -49,3 +60,4 @@ class SubmissionCreateParams(TypedDict):
     name: NotRequired[str]
     #: Language for notification emails. Defaults to ``en``.
     locale: NotRequired[Locale]
+    device: NotRequired[DeviceParams]

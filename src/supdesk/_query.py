@@ -16,9 +16,9 @@ def prune(params: Mapping[str, Any] | None) -> dict[str, Any]:
     """Drop keys whose value is ``None``.
 
     TypeScript distinguishes ``undefined`` (unset) from ``null`` (send empty);
-    Python has only ``None``, so this library reads ``None`` as *unset*. Every
-    documented SupDesk parameter is optional-by-omission and none accepts an
-    explicitly empty value, so nothing is lost. ``False`` and ``0`` are
+    Python has only ``None``, so this library reads ``None`` as *unset*. Text
+    fields are cleared with ``""`` instead, and ``customers.unlink`` covers the
+    one field that has to be sent as ``null``. ``False`` and ``0`` are
     meaningful and are kept.
     """
     if not params:

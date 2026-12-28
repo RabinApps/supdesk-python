@@ -110,6 +110,14 @@ def test_parse_response_error_envelope_dispatch() -> None:
     assert exc.value.body == {"error": {"code": "internal_error", "message": "boom"}}
 
 
+def test_parse_response_exposes_field_errors() -> None:
+    details = [{"field": "note", "message": "note is required."}, None, {"field": 1}]
+    body = json.dumps({"error": {"code": "invalid_request", "message": "x", "details": details}})
+    with pytest.raises(SupDeskAPIError) as exc:
+        parse_response(400, {}, body)
+    assert [(d.field, d.message) for d in exc.value.details] == [("note", "note is required.")]
+
+
 def test_parse_response_error_without_envelope() -> None:
     # A plain-text 5xx still becomes a typed SupDeskAPIError.
     with pytest.raises(InternalServerError) as exc:
