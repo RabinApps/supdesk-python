@@ -5,7 +5,7 @@ from __future__ import annotations
 from .._http import AsyncHttpClient, HttpClient
 from .._query import encode_path_segment
 from ..pagination import AsyncPage, Page
-from ..types.beta import BetaProgram, BetaTester
+from ..types.beta import BetaProgram, BetaProgramStatus, BetaTester, BetaTesterStatus
 from ._base import APIResource, AsyncAPIResource, RequestOptions
 
 __all__ = [
@@ -34,7 +34,7 @@ class BetaPrograms(APIResource):
     def list(
         self,
         *,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,
@@ -57,7 +57,7 @@ class BetaPrograms(APIResource):
         summary: str | None = None,
         access_url: str | None = None,
         access_instructions: str | None = None,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         allow_public_signup: bool | None = None,
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
@@ -88,7 +88,7 @@ class BetaPrograms(APIResource):
         summary: str | None = None,
         access_url: str | None = None,
         access_instructions: str | None = None,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         allow_public_signup: bool | None = None,
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
@@ -130,7 +130,7 @@ class BetaTesters(APIResource):
         self,
         program_id: str,
         *,
-        status: str | None = None,
+        status: BetaTesterStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,
@@ -191,7 +191,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
     async def list(
         self,
         *,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,
@@ -216,7 +216,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
         summary: str | None = None,
         access_url: str | None = None,
         access_instructions: str | None = None,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         allow_public_signup: bool | None = None,
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
@@ -247,7 +247,7 @@ class AsyncBetaPrograms(AsyncAPIResource):
         summary: str | None = None,
         access_url: str | None = None,
         access_instructions: str | None = None,
-        status: str | None = None,
+        status: BetaProgramStatus | None = None,
         allow_public_signup: bool | None = None,
         feedback_deadline: str | None = None,
         request_options: RequestOptions | None = None,
@@ -287,7 +287,7 @@ class AsyncBetaTesters(AsyncAPIResource):
         self,
         program_id: str,
         *,
-        status: str | None = None,
+        status: BetaTesterStatus | None = None,
         limit: int | None = None,
         offset: int | None = None,
         request_options: RequestOptions | None = None,

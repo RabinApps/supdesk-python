@@ -47,7 +47,7 @@ def should_retry(
     1. A 429 ``limit_reached`` is never retried. It means the monthly submission
        quota is gone, which no amount of backoff will fix.
     2. A failed ``POST`` is not replayed on a network error or 5xx unless the
-       caller opts in. SupDesk documents no idempotency key, and both
+       caller opts in or the request carries an idempotency key. Both
        ``POST /submissions`` and ``POST /feedback`` are metered against that
        monthly quota — a request that failed *after* the server accepted it
        would be double-charged and would file the end user's ticket twice. A 429
@@ -82,9 +82,9 @@ def should_retry(
 def parse_retry_after(header: str | None, now: float | None = None) -> float | None:
     """Parse a ``Retry-After`` header into seconds.
 
-    The header may be either a delay in seconds or an HTTP-date. SupDesk does
-    not document sending one, but honouring it costs nothing and behaves
-    correctly behind a proxy or CDN that does.
+    The header may be either a delay in seconds or an HTTP-date. SupDesk sends
+    seconds with every ``rate_limited`` response; a proxy or CDN in front of it
+    may send either form.
 
     Returns ``None`` for anything unparseable or nonsensical.
     """

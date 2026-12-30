@@ -2,7 +2,7 @@
 
 Every SupDesk read wraps its payload in ``{"data": ...}`` and every list adds
 ``{"pagination": ...}``, so unwrapping, model construction and paging live here
-rather than being repeated across nine resources.
+rather than being repeated across every resource.
 """
 
 from __future__ import annotations
@@ -32,6 +32,11 @@ class RequestOptions(TypedDict, total=False):
     timeout: NotRequired[float | None]
     #: Extra headers for this request only. ``authorization`` cannot be overridden.
     headers: NotRequired[Mapping[str, str]]
+    #: Sent as ``Idempotency-Key`` (1-255 printable ASCII characters, no spaces).
+    #: Only ``POST`` requests use it: for 24 hours a repeat with the same key
+    #: returns the original response instead of writing again, so the client also
+    #: retries the call on network errors and 5xx responses.
+    idempotency_key: NotRequired[str]
 
 
 def _unwrap(payload: Any) -> Any:
@@ -47,6 +52,7 @@ def _call_kwargs(options: RequestOptions | None) -> dict[str, Any]:
         # which `.get(..., UNSET)` preserves: only a missing key falls back to
         # the client default.
         "timeout": opts.get("timeout", UNSET),
+        "idempotency_key": opts.get("idempotency_key"),
     }
 
 
@@ -93,6 +99,19 @@ class APIResource(_Shared):
         payload = self._http.request(method, path, query=query, **_call_kwargs(options))
         data = _unwrap(payload)
         return [model.from_dict(item) for item in (data if isinstance(data, list) else [])]
+
+    def _get_envelope(
+        self,
+        model: type[M],
+        method: str,
+        path: str,
+        *,
+        query: QueryParams | None = None,
+        options: RequestOptions | None = None,
+    ) -> M:
+        """Like :meth:`_get_model`, for lists whose cursor sits outside ``data``."""
+        payload = self._http.request(method, path, query=query, **_call_kwargs(options))
+        return model.from_dict(payload)
 
     def _no_content(
         self,
@@ -153,6 +172,19 @@ class AsyncAPIResource(_Shared):
         payload = await self._http.request(method, path, query=query, **_call_kwargs(options))
         data = _unwrap(payload)
         return [model.from_dict(item) for item in (data if isinstance(data, list) else [])]
+
+    async def _get_envelope(
+        self,
+        model: type[M],
+        method: str,
+        path: str,
+        *,
+        query: QueryParams | None = None,
+        options: RequestOptions | None = None,
+    ) -> M:
+        """Like :meth:`_get_model`, for lists whose cursor sits outside ``data``."""
+        payload = await self._http.request(method, path, query=query, **_call_kwargs(options))
+        return model.from_dict(payload)
 
     async def _no_content(
         self,

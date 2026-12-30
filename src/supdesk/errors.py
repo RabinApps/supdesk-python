@@ -7,15 +7,20 @@ single case.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any
 
 __all__ = [
     "SUPDESK_ERROR_CODES",
+    "ConflictError",
+    "ErrorDetail",
+    "ForbiddenError",
     "InternalServerError",
     "InvalidRequestError",
     "LimitReachedError",
     "NotFoundError",
+    "PreconditionFailedError",
     "RateLimitedError",
     "RequestTooLargeError",
     "SupDeskAPIError",
@@ -31,11 +36,15 @@ __all__ = [
 #: Every error code the SupDesk API documents.
 #:
 #: Note that ``limit_reached`` and ``rate_limited`` share HTTP 429, which is why
-#: dispatch happens on the code and only falls back to the status.
+#: dispatch happens on the code and only falls back to the status. ``forbidden``
+#: means the API key lacks a scope, not that a plan does not include the feature.
 SUPDESK_ERROR_CODES = (
     "invalid_request",
     "unauthorized",
+    "forbidden",
     "not_found",
+    "conflict",
+    "precondition_failed",
     "limit_reached",
     "rate_limited",
     "internal_error",
@@ -109,6 +118,15 @@ def header_value(headers: Mapping[str, str] | None, name: str) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class ErrorDetail:
+    """One field-level validation problem."""
+
+    #: Dotted path of the offending field, or ``""`` for the body as a whole.
+    field: str
+    message: str
+
+
 class SupDeskAPIError(SupDeskError):
     """The API responded, but with a non-2xx status."""
 
@@ -120,6 +138,7 @@ class SupDeskAPIError(SupDeskError):
         message: str,
         headers: Mapping[str, str] | None = None,
         body: Any = None,
+        details: Sequence[ErrorDetail] = (),
     ) -> None:
         super().__init__(message)
         #: Human-readable message. Mirrors the JavaScript client's ``message``;
@@ -133,6 +152,8 @@ class SupDeskAPIError(SupDeskError):
         self.headers = headers
         #: Parsed response body, or the raw text when it was not JSON.
         self.body = body
+        #: Every invalid field on a validation failure; empty otherwise.
+        self.details = list(details)
         #: Opportunistic — SupDesk does not document a request-id header.
         self.request_id = header_value(headers, "x-request-id") or header_value(
             headers, "x-supdesk-request-id"
@@ -147,8 +168,32 @@ class UnauthorizedError(SupDeskAPIError):
     """401 — missing, malformed, revoked, or unknown API key."""
 
 
+class ForbiddenError(SupDeskAPIError):
+    """403 ``forbidden`` — the key is valid but lacks the scope this request needs.
+
+    Not worth retrying: use a key with the ``read``, ``write`` or ``admin`` scope
+    the message names. A 403 without the ``forbidden`` code (a proxy, a WAF)
+    arrives as the base :class:`SupDeskAPIError` instead.
+    """
+
+
 class NotFoundError(SupDeskAPIError):
     """404 — unknown route, or no such resource in this project."""
+
+
+class ConflictError(SupDeskAPIError):
+    """409 ``conflict`` — another API key holds the thread's claim.
+
+    Also raised while a request with the same idempotency key is still running.
+    """
+
+
+class PreconditionFailedError(SupDeskAPIError):
+    """412 ``precondition_failed`` — the record changed since you read it.
+
+    The ``if_match`` update was not applied. Fetch the record again before
+    deciding what to do.
+    """
 
 
 class RateLimitedError(SupDeskAPIError):
@@ -173,7 +218,10 @@ class InternalServerError(SupDeskAPIError):
 _BY_CODE = {
     "invalid_request": InvalidRequestError,
     "unauthorized": UnauthorizedError,
+    "forbidden": ForbiddenError,
     "not_found": NotFoundError,
+    "conflict": ConflictError,
+    "precondition_failed": PreconditionFailedError,
     "rate_limited": RateLimitedError,
     "limit_reached": LimitReachedError,
     "internal_error": InternalServerError,
@@ -197,6 +245,7 @@ def create_api_error(
     message: str,
     headers: Mapping[str, str] | None = None,
     body: Any = None,
+    details: Sequence[ErrorDetail] = (),
 ) -> SupDeskAPIError:
     """Pick the most specific error class for a response.
 
@@ -209,4 +258,11 @@ def create_api_error(
     if cls is None:
         cls = InternalServerError if status >= 500 else _BY_STATUS.get(status, SupDeskAPIError)
 
-    return cls(status=status, code=code, message=message, headers=headers, body=body)
+    return cls(
+        status=status,
+        code=code,
+        message=message,
+        headers=headers,
+        body=body,
+        details=details,
+    )

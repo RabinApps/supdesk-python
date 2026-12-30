@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import time
 
 import pytest
 
@@ -16,7 +17,10 @@ from supdesk.webhooks import (
     compute_webhook_signature,
     construct_event,
     construct_event_from_headers,
+    construct_event_v2,
+    construct_event_v2_from_headers,
     verify_webhook_signature,
+    verify_webhook_signature_v2,
 )
 
 SECRET = "whsec_test_secret"
@@ -197,3 +201,48 @@ def test_event_tolerates_missing_fields() -> None:
     assert event.timestamp is None
     assert event.project_id == ""
     assert event.data == {}
+
+
+def _v2(offset: int = 0) -> tuple[str, str]:
+    timestamp = str(int(time.time()) + offset)
+    return _sign(f"{timestamp}.{PAYLOAD_STR}"), timestamp
+
+
+@pytest.mark.parametrize("payload", [PAYLOAD_STR, PAYLOAD_BYTES])
+def test_v2_round_trip(payload) -> None:
+    signature, timestamp = _v2()
+    assert verify_webhook_signature_v2(payload, signature, timestamp, SECRET) is True
+    assert verify_webhook_signature_v2(payload, signature, timestamp, "other") is False
+    assert construct_event_v2(payload, signature, timestamp, SECRET).event == "post.created"
+
+
+@pytest.mark.parametrize("offset", [-310, 310])
+def test_v2_rejects_a_timestamp_outside_the_tolerance(offset) -> None:
+    signature, timestamp = _v2(offset)
+    assert verify_webhook_signature_v2(PAYLOAD_STR, signature, timestamp, SECRET) is False
+    assert (
+        verify_webhook_signature_v2(PAYLOAD_STR, signature, timestamp, SECRET, tolerance=600)
+        is True
+    )
+
+
+@pytest.mark.parametrize("timestamp", ["", "1e9", "-1", "nan", "9" * 5000])
+def test_v2_rejects_a_malformed_timestamp(timestamp) -> None:
+    signature = _sign(f"{timestamp}.{PAYLOAD_STR}")
+    assert verify_webhook_signature_v2(PAYLOAD_STR, signature, timestamp, SECRET) is False
+
+
+def test_v2_signature_covers_the_timestamp() -> None:
+    signature, timestamp = _v2(-100)
+    with pytest.raises(SupDeskSignatureVerificationError):
+        construct_event_v2(PAYLOAD_STR, signature, str(int(timestamp) + 100), SECRET)
+
+
+def test_v2_from_headers() -> None:
+    signature, timestamp = _v2()
+    headers = {"x-supdesk-signature-v2": signature, "X-SupDesk-Timestamp": timestamp}
+    assert construct_event_v2_from_headers(PAYLOAD_STR, headers, SECRET).project_id == "p_1"
+    assert Webhooks(SECRET).construct_v2_from_headers(PAYLOAD_STR, headers).project_id == "p_1"
+
+    with pytest.raises(SupDeskSignatureVerificationError):
+        construct_event_v2_from_headers(PAYLOAD_STR, {"X-SupDesk-Signature": signature}, SECRET)

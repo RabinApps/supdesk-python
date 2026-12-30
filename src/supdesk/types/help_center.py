@@ -31,7 +31,7 @@ class Article(Model):
     slug: str = ""
     #: Markdown.
     body: str = ""
-    excerpt: str = ""
+    excerpt: str | None = ""
     #: One of :data:`ArticleStatus`.
     status: str = ""
     category_id: str | None = None
@@ -53,7 +53,7 @@ class ArticleSearchResult(Model):
     category_slug: str | None = None
     category_name: str | None = None
     #: Matching excerpt with the query term in context.
-    snippet: str = ""
+    snippet: str | None = ""
     #: Relevance score.
     rank: float = 0.0
 
@@ -63,7 +63,7 @@ class ArticleCategory(Model):
     id: str = ""
     name: str = ""
     slug: str = ""
-    description: str = ""
+    description: str | None = ""
     sort_order: int = 0
     created_at: str | None = None
 
